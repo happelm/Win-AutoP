@@ -73,6 +73,7 @@
       <ul>
         {% if appendix %}<li><a href="{{ appendix.url | relative_url }}"{% if appendix.url == page.url %} class="active"{% endif %}>Appendix</a></li>{% endif %}
         {% for d in demos %}<li><a href="{{ d.url | relative_url }}"{% if d.url == page.url %} class="active"{% endif %}>{{ d.title }}</a></li>{% endfor %}
+        <li><a href="{{ '/Toolbox/Companion/autopilot-companion.html' | relative_url }}"{% if page.path == 'Toolbox/Companion/autopilot-companion.html' %} class="active"{% endif %}>Autopilot companion</a></li>
         {% for n in notes %}<li><a href="{{ n.url | relative_url }}"{% if n.url == page.url %} class="active"{% endif %}>{{ n.title }}</a></li>{% endfor %}
       </ul>
     </nav>
