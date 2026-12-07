@@ -11,14 +11,38 @@ lab:
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Use the companion page from the Toolbox to find a device by serial number and change its group tag, assigned user and name.
+**Goal:** Register the companion page in your tenant, find CL1 by serial number and change its group tag, assigned user and device name.
 
-1. Open the companion page from the Toolbox and sign in.
-2. Find CL4's serial number, set group tag `Sales` and User2 as assigned user.
-3. Check the change in Intune.
+**Why:** Service desks and staging benches change Autopilot properties all day. The companion does it with the technician's own account, so Intune RBAC and the audit log apply, and nobody needs the full admin center.
+
+1. On the lab host, open the Microsoft Entra admin center → **Entra ID** → **App registrations** → **New registration**.
+
+    | Setting | Value |
+    |---|---|
+    | Name | `Autopilot companion` |
+    | Supported account types | Accounts in this organizational directory only |
+    | Redirect URI | **Single-page application (SPA)** – the URL of the [companion page](../../Toolbox/Companion/autopilot-companion.html) as shown on the page |
+
+2. In the new app → **API permissions** → **Add a permission** → **Microsoft Graph** → **Delegated permissions**: add `DeviceManagementServiceConfig.ReadWrite.All` and `User.ReadBasic.All`. Select **Grant admin consent for** your tenant.
+3. Copy **Application (client) ID** and **Directory (tenant) ID** from the **Overview** page.
+4. Open the companion page, enter both IDs and select **Sign in**. Sign in with your tenant admin account.
+5. On CL1, read the serial number with `(Get-CimInstance Win32_BIOS).SerialNumber`. In the companion, find CL1 with its first characters. CL1 is registered since Lab 7.1.
+6. Select CL1 and set:
+
+    | Setting | Value |
+    |---|---|
+    | Group tag | `Sales` |
+    | Assigned user | User2's UPN |
+    | Device name | `SAL-CL1` |
+
+7. Select **Save**, wait a few minutes, then **Refresh**.
+8. Check the result in the Intune admin center → **Devices** → **Windows** → **Enrollment** → **Devices** (Windows Autopilot).
 
 ### Checkpoint
 
-- [ ] Group tag and assigned user changed via the companion
+- [ ] App registration with two delegated permissions and admin consent
+- [ ] CL1 shows group tag `Sales` and User2 as assigned user in Intune
 
-**Note:** The companion page is being built (planned: Toolbox).
+**Note:** The companion is a community-style tool from this course, not a Microsoft product. The new device name and user only take effect the next time the device runs OOBE – CL1 keeps its current name. Changing the group tag can move the device into another dynamic group and so to another deployment profile.
+
+**Why delegated permissions:** The page has no secret and no server. Each call runs with your own token, so it can't do more than your Intune role allows.

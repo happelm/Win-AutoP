@@ -1,0 +1,303 @@
+---
+layout: default
+title: 'Autopilot companion'
+---
+
+{% raw %}
+<style>
+  .ap .hd-hero { margin: 0 0 18px; } .ap .hd-hero svg { width: 100%; max-width: 900px; height: auto; display: block; }
+  .ap fieldset { border: 1px solid #d0d7de; border-radius: 6px; padding: 12px 16px 16px; margin: 0 0 20px; min-width: 0; }
+  .ap legend { font-weight: 600; padding: 0 6px; }
+  .ap label { display: block; font-weight: 600; font-size: 14px; margin: 10px 0 4px; }
+  .ap .hint { font-weight: 400; color: #57606a; font-size: 13px; }
+  .ap input[type=text] { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; }
+  .ap .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+  .ap button { font: inherit; font-size: 14px; padding: 5px 14px; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; cursor: pointer; }
+  .ap button.primary { background: #0078d4; border-color: #0078d4; color: #fff; }
+  .ap button.danger { color: #cf222e; }
+  .ap button.small { font-size: 12px; padding: 2px 10px; }
+  .ap button:disabled { opacity: .5; cursor: default; }
+  .ap .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .ap .msg { font-size: 14px; margin: 8px 0; }
+  .ap .msg.err { color: #cf222e; }
+  .ap .msg.ok { color: #1a7f37; }
+  .ap .who { font-size: 13px; color: #57606a; }
+  .ap .list { display: table; width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ap .list td, .ap .list th { padding: 5px 8px; border-bottom: 1px solid #eaeef2; text-align: left; overflow-wrap: anywhere; }
+  .ap .list tr.pick { cursor: pointer; }
+  .ap .list tr.pick:hover { background: #f6f8fa; }
+  .ap .list tr.sel { background: #ddf4ff; }
+  .ap .kv { display: table; width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ap .kv td { padding: 4px 8px; border-bottom: 1px solid #eaeef2; overflow-wrap: anywhere; }
+  .ap .kv td:first-child { width: 35%; color: #57606a; }
+  .ap .list th { white-space: nowrap; }
+  .ap .badge { white-space: nowrap; display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid #d0d7de; }
+  .ap .badge.good { color: #1a7f37; border-color: #1a7f37; }
+  .ap .badge.bad { color: #cf222e; border-color: #cf222e; }
+  .ap .pw { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; padding: 2px 6px; background: #f6f8fa; border-radius: 4px; }
+  .ap .hidden { display: none !important; }
+  main.content { max-width: none; }
+  .ap .blades { display: flex; gap: 12px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; scroll-behavior: smooth; }
+  .ap .blade { flex: 0 0 auto; width: 420px; border: 1px solid #d0d7de; border-top: 3px solid #0078d4; border-radius: 6px; padding: 10px 14px 14px; background: #fff; max-height: 78vh; overflow-y: auto; box-sizing: border-box; }
+  .ap .blade.wide { width: 520px; }
+  .ap .blade header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .ap .blade header h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+  .ap .blade .x { border: none; background: none; font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer; color: #57606a; }
+  .ap .blade h4 { margin: 14px 0 4px; font-size: 14px; }
+  @media (max-width: 900px) { .ap .blade, .ap .blade.wide { width: 88vw; } }
+</style>
+<style>
+  .ap .list td input[type=checkbox] { margin: 0; }
+  .ap .warn { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+</style>
+
+<div class="ap">
+<h1>Autopilot companion</h1>
+
+<p><strong>Draft:</strong> a browser-only page for the service desk and the staging bench. Find Autopilot devices by serial number or group tag, then set the group tag, the assigned user and the device name before the device goes through OOBE. You sign in with your own account, so Intune RBAC applies and the Intune audit log shows you. Nothing is sent anywhere except to Microsoft sign-in and Microsoft Graph.</p>
+
+<p class="warn">Community-style tool from this course, not a Microsoft product. Test it in a lab tenant first. The device name only applies to Microsoft Entra join profiles that use a name template.</p>
+
+<fieldset id="setup">
+  <legend>Connection</legend>
+  <div class="row">
+    <div><label for="tenantId">Tenant ID <span class="hint">directory (tenant) ID of the app registration</span></label><input type="text" id="tenantId" autocomplete="off" spellcheck="false"></div>
+    <div><label for="clientId">Client ID <span class="hint">application (client) ID</span></label><input type="text" id="clientId" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <p class="hint">Stored only in this browser (local storage). App registration: platform <strong>Single-page application</strong>, redirect URI <code id="redirectShow"></code>, delegated permissions <code>DeviceManagementServiceConfig.ReadWrite.All</code> and <code>User.ReadBasic.All</code>.</p>
+  <div class="actions">
+    <button class="primary" id="signIn">Sign in</button>
+    <button id="signOut" class="hidden">Sign out</button>
+    <span class="who" id="who"></span>
+  </div>
+  <div class="msg" id="setupMsg"></div>
+</fieldset>
+
+<div class="blades">
+<section class="blade hidden" id="searchBox">
+  <header><h3>Find Autopilot devices</h3></header>
+  <label for="q">Serial number or group tag <span class="hint">part of the serial number, or the exact group tag</span></label>
+  <input type="text" id="q" autocomplete="off" spellcheck="false">
+  <div class="actions">
+    <button class="primary" id="findSerial">Find by serial</button>
+    <button id="findTag">Find by group tag</button>
+    <button id="syncAp" title="Imports new registrations from OEM and partner uploads">Sync Autopilot service</button>
+  </div>
+  <div class="msg" id="findMsg"></div>
+  <table class="list" id="results"></table>
+  <div class="actions hidden" id="bulkBar">
+    <label for="bulkTag" style="margin:0">Group tag for selected</label>
+    <input type="text" id="bulkTag" style="width:160px" spellcheck="false">
+    <button id="bulkApply">Apply</button>
+  </div>
+</section>
+
+<section class="blade wide hidden" id="detailBox">
+  <header><h3 id="detailTitle">Device</h3><button class="x" data-close="detailBox" title="Close">×</button></header>
+  <h4>Change before OOBE</h4>
+  <label for="fTag">Group tag <span class="hint">feeds [OrderID] in dynamic groups</span></label>
+  <input type="text" id="fTag" spellcheck="false">
+  <label for="fUpn">Assigned user <span class="hint">UPN – prefills the sign-in page, user-driven only</span></label>
+  <input type="text" id="fUpn" spellcheck="false">
+  <label for="fName">Device name <span class="hint">max 15 characters, Entra join only</span></label>
+  <input type="text" id="fName" maxlength="15" spellcheck="false">
+  <div class="actions">
+    <button class="primary" id="btnSave">Save</button>
+    <button id="btnClearUser">Remove assigned user</button>
+    <button id="btnRefresh">Refresh</button>
+  </div>
+  <div class="msg" id="actMsg"></div>
+  <h4>Overview</h4>
+  <table class="kv" id="detail"></table>
+  <p class="hint">Changes reach the device the next time it downloads its profile. A device that already finished OOBE keeps its name and user.</p>
+</section>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.13.0/lib/msal-browser.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var GRAPH = 'https://graph.microsoft.com/';
+  var SCOPES = ['User.Read', 'User.ReadBasic.All', 'DeviceManagementServiceConfig.ReadWrite.All'];
+  var AP = 'beta/deviceManagement/windowsAutopilotDeviceIdentities';
+  var redirectUri = location.origin + location.pathname;
+  var pca = null, account = null, current = null, list = [];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function setMsg(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+  function fmtDate(s) { if (!s || s.indexOf('0001-') === 0) return '–'; var d = new Date(s); return isNaN(d) ? s : d.toLocaleString(); }
+  function store(k, v) { try { localStorage.setItem('apc.' + k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem('apc.' + k) || ''; } catch (e) { return ''; } }
+  function isGuid(s) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s); }
+  function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  function odq(s) { return s.replace(/'/g, "''"); }
+
+  $('redirectShow').textContent = redirectUri;
+  $('tenantId').value = load('tenantId');
+  $('clientId').value = load('clientId');
+
+  async function init() {
+    var tenantId = $('tenantId').value.trim(), clientId = $('clientId').value.trim();
+    if (!isGuid(tenantId) || !isGuid(clientId)) return false;
+    pca = await msal.createStandardPublicClientApplication({
+      auth: { clientId: clientId, authority: 'https://login.microsoftonline.com/' + tenantId, redirectUri: redirectUri },
+      cache: { cacheLocation: 'sessionStorage' }
+    });
+    var res = await pca.handleRedirectPromise();
+    account = (res && res.account) || pca.getAllAccounts()[0] || null;
+    if (account) pca.setActiveAccount(account);
+    var on = !!account;
+    show('signIn', !on); show('signOut', on); show('searchBox', on);
+    $('who').textContent = on ? 'Signed in as ' + account.username : '';
+    $('tenantId').disabled = on; $('clientId').disabled = on;
+    return true;
+  }
+
+  async function token() {
+    try { return (await pca.acquireTokenSilent({ scopes: SCOPES, account: account })).accessToken; }
+    catch (e) { if (e instanceof msal.InteractionRequiredAuthError) { await pca.acquireTokenRedirect({ scopes: SCOPES, account: account }); } throw e; }
+  }
+
+  async function graph(method, path, body) {
+    var headers = { Authorization: 'Bearer ' + await token() };
+    var opts = { method: method, headers: headers };
+    if (body) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    var r = await fetch(GRAPH + path, opts);
+    if (r.status === 204 || r.status === 202) return null;
+    var res = null; try { res = await r.json(); } catch (e) {}
+    if (!r.ok) { var err = new Error(res && res.error ? (res.error.code + ': ' + res.error.message) : ('HTTP ' + r.status)); err.status = r.status; throw err; }
+    return res;
+  }
+
+  $('signIn').addEventListener('click', async function () {
+    var tenantId = $('tenantId').value.trim(), clientId = $('clientId').value.trim();
+    if (!isGuid(tenantId) || !isGuid(clientId)) { setMsg($('setupMsg'), 'Enter tenant ID and client ID (GUIDs).', 'err'); return; }
+    store('tenantId', tenantId); store('clientId', clientId);
+    try { if (!pca) await init(); if (!account) await pca.loginRedirect({ scopes: SCOPES }); }
+    catch (e) { setMsg($('setupMsg'), e.message, 'err'); }
+  });
+  $('signOut').addEventListener('click', function () { pca.logoutRedirect({ account: account, postLogoutRedirectUri: redirectUri }); });
+
+  // ---------- find ----------
+  // No $select: windowsAutopilotDeviceIdentities with $select answered HTTP 500 in our tests.
+  async function find(filter, label) {
+    setMsg($('findMsg'), 'Searching …'); $('results').innerHTML = ''; show('bulkBar', false); show('detailBox', false);
+    try {
+      var path = AP + '?$filter=' + encodeURIComponent(filter) + '&$top=100', all = [];
+      while (path && all.length < 500) {
+        var r = await graph('GET', path);
+        all = all.concat(r.value || []);
+        path = r['@odata.nextLink'] ? r['@odata.nextLink'].replace(GRAPH, '') : null;
+      }
+      list = all;
+      setMsg($('findMsg'), all.length ? all.length + ' device(s) ' + label + '.' : 'No Autopilot device found ' + label + '.');
+      render();
+    } catch (e) { setMsg($('findMsg'), e.message, 'err'); }
+  }
+
+  function render() {
+    $('results').innerHTML = list.length ? '<tr><th><input type="checkbox" id="selAll" title="Select all"></th><th>Serial / model</th><th>Group tag</th><th>User</th><th>Profile</th></tr>' + list.map(function (d, i) {
+      return '<tr class="pick" data-i="' + i + '"><td><input type="checkbox" class="sel" data-i="' + i + '"></td><td>' + esc(d.serialNumber) + '<br><span class="hint">' + esc((d.manufacturer || '') + ' ' + (d.model || '')) + '</span></td><td>' + esc(d.groupTag || '–') +
+        '</td><td>' + esc(d.userPrincipalName || '–') + '</td><td>' + esc(d.deploymentProfileAssignmentStatus || '–') + '</td></tr>';
+    }).join('') : '';
+    show('bulkBar', list.length > 1);
+  }
+
+  function term() { return $('q').value.trim().replace(/["\\]/g, ''); }
+  $('findSerial').addEventListener('click', function () {
+    var s = term(); if (s.length < 3) { setMsg($('findMsg'), 'Type at least three characters of the serial number.', 'err'); return; }
+    find("contains(serialNumber,'" + odq(s) + "')", 'with "' + s + '" in the serial number');
+  });
+  $('findTag').addEventListener('click', function () {
+    var s = term(); if (!s) { setMsg($('findMsg'), 'Type a group tag.', 'err'); return; }
+    find("groupTag eq '" + odq(s) + "'", 'with group tag ' + s);
+  });
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('findSerial').click(); });
+
+  $('syncAp').addEventListener('click', async function () {
+    setMsg($('findMsg'), 'Starting sync …');
+    try { await graph('POST', 'beta/deviceManagement/windowsAutopilotSettings/sync'); setMsg($('findMsg'), 'Sync started. Another sync is possible after 10 minutes.', 'ok'); }
+    catch (e) { setMsg($('findMsg'), 'Sync failed – ' + e.message + (e.status === 429 ? ' (last sync less than 10 minutes ago)' : e.status === 409 ? ' (sync already running)' : ''), 'err'); }
+  });
+
+  $('results').addEventListener('click', function (e) {
+    if (e.target.id === 'selAll') { Array.prototype.forEach.call(document.querySelectorAll('.ap .sel'), function (c) { c.checked = e.target.checked; }); return; }
+    if (e.target.classList.contains('sel')) return;
+    var tr = e.target.closest('tr[data-i]'); if (!tr) return;
+    Array.prototype.forEach.call($('results').rows, function (r) { r.classList.remove('sel'); });
+    tr.classList.add('sel');
+    openDevice(list[+tr.dataset.i].id);
+  });
+
+  // ---------- detail ----------
+  document.querySelector('.ap .blades').addEventListener('click', function (e) { var id = e.target.dataset && e.target.dataset.close; if (id) show(id, false); });
+
+  async function openDevice(id) {
+    show('detailBox', true); setMsg($('actMsg'), 'Loading …'); $('detail').innerHTML = '';
+    try {
+      var d = await graph('GET', AP + '/' + id);
+      current = d;
+      $('detailTitle').textContent = d.serialNumber;
+      $('fTag').value = d.groupTag || ''; $('fUpn').value = d.userPrincipalName || ''; $('fName').value = d.displayName || '';
+      var rows = [
+        ['Model', (d.manufacturer || '') + ' ' + (d.model || '')],
+        ['Profile assignment', d.deploymentProfileAssignmentStatus],
+        ['Profile assigned', fmtDate(d.deploymentProfileAssignedDateTime)],
+        ['Enrollment state', d.enrollmentState],
+        ['Last contacted', fmtDate(d.lastContactedDateTime)],
+        ['Purchase order', d.purchaseOrderIdentifier],
+        ['Entra device ID', d.azureActiveDirectoryDeviceId],
+        ['Intune device ID', d.managedDeviceId]
+      ];
+      $('detail').innerHTML = rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1] || '–') + '</td></tr>'; }).join('');
+      setMsg($('actMsg'), '');
+    } catch (e) { setMsg($('actMsg'), e.message, 'err'); }
+  }
+
+  async function addressable(upn) {
+    if (!upn) return '';
+    var u = await graph('GET', 'v1.0/users/' + encodeURIComponent(upn) + '?$select=displayName');
+    return u.displayName || upn;
+  }
+
+  $('btnSave').addEventListener('click', async function () {
+    if (!current) return;
+    var name = $('fName').value.trim(), upn = $('fUpn').value.trim();
+    if (name && (!/^[A-Za-z0-9-]{1,15}$/.test(name) || /^[0-9]+$/.test(name))) { setMsg($('actMsg'), 'Device name: 1–15 letters, digits or hyphens, not only digits.', 'err'); return; }
+    setMsg($('actMsg'), 'Saving …');
+    try {
+      var body = { groupTag: $('fTag').value.trim(), displayName: name };
+      if (upn !== (current.userPrincipalName || '')) { body.userPrincipalName = upn; body.addressableUserName = await addressable(upn); }
+      await graph('POST', AP + '/' + current.id + '/updateDeviceProperties', body);
+      setMsg($('actMsg'), 'Saved. The service needs a few minutes – then Refresh.', 'ok');
+    } catch (e) { setMsg($('actMsg'), 'Save failed – ' + e.message + (e.status === 404 ? ' (user not found?)' : ''), 'err'); }
+  });
+  $('btnClearUser').addEventListener('click', async function () {
+    if (!current) return;
+    setMsg($('actMsg'), 'Removing user …');
+    try { await graph('POST', AP + '/' + current.id + '/unassignUserFromDevice'); $('fUpn').value = ''; setMsg($('actMsg'), 'User removed.', 'ok'); }
+    catch (e) { setMsg($('actMsg'), 'Remove failed – ' + e.message, 'err'); }
+  });
+  $('btnRefresh').addEventListener('click', function () { if (current) openDevice(current.id); });
+
+  // ---------- bulk group tag ----------
+  $('bulkApply').addEventListener('click', async function () {
+    var picks = Array.prototype.filter.call(document.querySelectorAll('.ap .sel'), function (c) { return c.checked; }).map(function (c) { return list[+c.dataset.i]; });
+    var tag = $('bulkTag').value.trim();
+    if (!picks.length) { setMsg($('findMsg'), 'Select devices first.', 'err'); return; }
+    if (!confirm('Set group tag "' + tag + '" on ' + picks.length + ' device(s)?')) return;
+    var ok = 0, fail = 0;
+    for (var i = 0; i < picks.length; i++) {
+      setMsg($('findMsg'), 'Updating ' + (i + 1) + ' of ' + picks.length + ' …');
+      try { await graph('POST', AP + '/' + picks[i].id + '/updateDeviceProperties', { groupTag: tag }); ok++; } catch (e) { fail++; }
+    }
+    setMsg($('findMsg'), ok + ' updated, ' + fail + ' failed. Search again in a few minutes to see the new tags.', fail ? 'err' : 'ok');
+  });
+
+  if (typeof msal === 'undefined') { setMsg($('setupMsg'), 'The sign-in library could not be loaded (cdn.jsdelivr.net blocked?).', 'err'); return; }
+  init().catch(function (e) { setMsg($('setupMsg'), e.message, 'err'); });
+})();
+</script>
+{% endraw %}
