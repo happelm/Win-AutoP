@@ -13,7 +13,7 @@ lab:
 
 **Goal:** Deploy CL3 as Entra joined device with a deployment profile, a naming template and an enrollment status page that blocks until the required app is installed.
 
-1. Create a user-driven Microsoft Entra join deployment profile, naming template `FIN-%SERIAL%` (shortened by Windows if too long – check the result), assign it to `Autopilot-Finance`.
+1. Create a user-driven Microsoft Entra join deployment profile, naming template `FIN-%RAND:5%` (max 15 characters; Hyper-V serial numbers are too long for `%SERIAL%`), assign it to `Autopilot-Finance`.
 2. Wait until CL3 shows the profile as **Assigned**.
 3. Create an enrollment status page for `Autopilot-Finance` with one blocking app, the diagnostics page enabled and **Install Windows quality updates** set to **No** (lab time).
 4. Restore CL3 to checkpoint `OOBE` and run OOBE as User1. Watch the device and account phases.
