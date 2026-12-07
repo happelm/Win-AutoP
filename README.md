@@ -1,6 +1,6 @@
-# Win-Autop – Windows Autopilot workshop
+# Win-AutoP – Windows Autopilot workshop
 
-- **Read online:** <https://happelm.github.io/Win-Autop/>
+- **Read online:** <https://happelm.github.io/Win-AutoP/>
 
 Lab instructions for the two-day Windows Autopilot workshop. It follows SCMI as the next step, but stands on its own.
 
