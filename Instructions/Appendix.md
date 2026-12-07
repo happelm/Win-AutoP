@@ -7,6 +7,12 @@ lab:
 
 # Appendix
 
+## Windows 11 Autopilot deployment process
+
+![Windows 11 Autopilot deployment process](Media/autopilot-flow-windows11.svg)
+
+Redrawn for Windows 11 after the Microsoft Windows 10 Autopilot flowchart (2019). BitLocker and Autopilot Reset aren't shown.
+
 ## Links and sources
 
 ### Microsoft Learn
