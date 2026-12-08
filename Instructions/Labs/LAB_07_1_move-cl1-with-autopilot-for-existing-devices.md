@@ -7,7 +7,7 @@ lab:
 
 # Lab 7.1 – Move CL1 with Autopilot for existing devices
 
-**Estimated time:** 75 minutes
+**Estimated time:** 90 minutes
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
@@ -40,16 +40,36 @@ lab:
 
    VERIFY: source share of the pod (`C:\Sources` shared as `\\SCCM\Sources`).
 
+## Import the Windows 11 image
+
+5. The pod's ConfigMgr has no Windows 11 image yet. Mount the Windows 11 Enterprise ISO on SCCM (the trainer tells you where it is) and copy `sources\install.wim` to `C:\Sources\OS\Win11\`:
+
+   ```powershell
+   New-Item -ItemType Directory -Path 'C:\Sources\OS\Win11' -Force | Out-Null
+   $iso = Mount-DiskImage -ImagePath '<path to the Windows 11 ISO>' -PassThru
+   $drive = ($iso | Get-Volume).DriveLetter
+   Copy-Item "$($drive):\sources\install.wim" 'C:\Sources\OS\Win11\' -Force
+   Get-WindowsImage -ImagePath 'C:\Sources\OS\Win11\install.wim' | Select-Object ImageIndex, ImageName
+   Dismount-DiskImage -ImagePath '<path to the Windows 11 ISO>'
+   ```
+
+   Note the index of **Windows 11 Enterprise**. If the ISO contains `install.esd` instead of `install.wim`, it's consumer media – ask the trainer for the business ISO.
+
+6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Sources\OS\Win11\install.wim`. Select **Extract a specific image index** and choose Windows 11 Enterprise, so the package only carries one edition. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
+7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
+
+   > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in step 15 does.
+
 ## Build the package and the task sequence
 
-5. ConfigMgr console → Software Library → Application Management → **Packages** → Create Package. Name `Autopilot profile – Existing`, **This package contains source files**, source folder `\\SCCM\Sources\Autopilot\Existing`. Next → **Do not create a program**. Finish, then **Distribute Content** to the distribution point.
-6. Software Library → Operating Systems → **Task Sequences** → Create Task Sequence → **Deploy Windows Autopilot for existing devices**:
+8. ConfigMgr console → Software Library → Application Management → **Packages** → Create Package. Name `Autopilot profile – Existing`, **This package contains source files**, source folder `\\SCCM\Sources\Autopilot\Existing`. Next → **Do not create a program**. Finish, then **Distribute Content** to the distribution point.
+9. Software Library → Operating Systems → **Task Sequences** → Create Task Sequence → **Deploy Windows Autopilot for existing devices**:
 
    | Page | Setting | Value |
    |---|---|---|
    | Task sequence information | Name | `Autopilot for existing devices – Existing` |
    | Task sequence information | Boot image | the x64 boot image of the site |
-   | Install Windows | Image package | the Windows 11 image of the pod – VERIFY name |
+   | Install Windows | Image package | `Windows 11 Enterprise` (step 6) |
    | Install Windows | Image index | Enterprise |
    | Install Windows | Partition and format the target computer | selected |
    | Install Windows | Configure task sequence for use with BitLocker | **not** selected |
@@ -61,7 +81,7 @@ lab:
    | Prepare System for Windows Autopilot | Package | `Autopilot profile – Existing` |
    | Prepare System for Windows Autopilot | Shutdown computer after this task sequence completes | not selected |
 
-7. Edit the task sequence. Select **Prepare Windows for Capture** → Add → General → **Run Command Line**. Name `Sysprep`, command line:
+10. Edit the task sequence. Select **Prepare Windows for Capture** → Add → General → **Run Command Line**. Name `Sysprep`, command line:
 
    ```text
    C:\Windows\System32\Sysprep\Sysprep.exe /oobe /reboot
@@ -73,31 +93,31 @@ lab:
 
 ## Let CL1 in
 
-8. CL1 still runs Windows: read its corporate identifier in PowerShell on CL1:
+11. CL1 still runs Windows: read its corporate identifier in PowerShell on CL1:
 
    ```powershell
    Get-CimInstance -ClassName Win32_ComputerSystem | ForEach-Object { $_.Manufacturer, $_.Model, (Get-CimInstance -ClassName Win32_BIOS).SerialNumber -join ',' }
    ```
 
-9. Save the output as one line, no header, in `C:\Win-AutoP\CL1-corporate.csv` on the lab host and upload it: Intune admin center → Devices → Device onboarding → Enrollment → **Corporate device identifiers** → Add → Upload CSV file → **Manufacturer, model, and serial number (Windows only)**.
+12. Save the output as one line, no header, in `C:\Win-AutoP\CL1-corporate.csv` on the lab host and upload it: Intune admin center → Devices → Device onboarding → Enrollment → **Corporate device identifiers** → Add → Upload CSV file → **Manufacturer, model, and serial number (Windows only)**.
 
    Without it, the block on personal devices from Lab 2.1 can stop the enrollment: Learn lists Autopilot for existing devices as *corporate, but blocked by the personal enrollment restriction* unless a corporate identifier matches.
 
-10. Windows Autopilot → Devices → CL1: profile status must still be **Not assigned**. If a profile were assigned, OOBE would use it instead of the JSON.
+13. Windows Autopilot → Devices → CL1: profile status must still be **Not assigned**. If a profile were assigned, OOBE would use it instead of the JSON.
 
 ## Run it
 
-11. ConfigMgr console → Assets and Compliance → **Device Collections** → Create Device Collection `Autopilot existing – CL1`, limiting collection **All Systems**, direct rule **CL1**.
-12. Deploy the task sequence to the collection: Purpose **Available**, make available to **Only Configuration Manager clients**, user experience **Show Task Sequence progress**. Distribute the content of all referenced packages if the wizard asks.
-13. On CL1, sign in as User1. In **Software Center** → Operating Systems (refresh with Configuration Manager → Actions → **Machine Policy Retrieval & Evaluation Cycle** if nothing is listed) → `Autopilot for existing devices – Existing` → **Install** → confirm.
+14. ConfigMgr console → Assets and Compliance → **Device Collections** → Create Device Collection `Autopilot existing – CL1`, limiting collection **All Systems**, direct rule **CL1**.
+15. Deploy the task sequence to the collection: Purpose **Available**, make available to **Only Configuration Manager clients**, user experience **Show Task Sequence progress**. Distribute the content of all referenced packages if the wizard asks.
+16. On CL1, sign in as User1. In **Software Center** → Operating Systems (refresh with Configuration Manager → Actions → **Machine Policy Retrieval & Evaluation Cycle** if nothing is listed) → `Autopilot for existing devices – Existing` → **Install** → confirm.
 
     > **While you wait (30–45 minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and runs Sysprep. Which of CL1's AD and ConfigMgr records will be stale after this lab?
 
-14. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** and follow the enrollment status page to the desktop.
+17. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** and follow the enrollment status page to the desktop.
 
 ## Check the result
 
-15. On CL1:
+18. On CL1:
 
     ```powershell
     hostname
@@ -107,7 +127,7 @@ lab:
 
     VERIFY: whether the JSON file is still there after OOBE.
 
-16. Intune admin center → Devices → Windows: `EXS-xxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
+19. Intune admin center → Devices → Windows: `EXS-xxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
 
 ### Checkpoint
 
@@ -123,4 +143,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). VERIFY: pod source share and Windows 11 image; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr (Michael 2026-12-08) -> import step added. VERIFY: pod source share, ISO location, 'Extract a specific image index' label; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->

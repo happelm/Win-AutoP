@@ -24,8 +24,6 @@ lab:
 
 3. ConfigMgr console → Monitoring → Reporting → Reports → **Hardware - General** → run **Windows Autopilot Device Information**. Select your collection (for example **All Systems**) and **View Report**.
 
-   VERIFY: The pod needs a reporting services point. If **Reporting** has no reports, use the alternative in step 6 instead.
-
 4. In the report viewer, select the **Export** icon → **CSV (comma delimited)** and save the file as `C:\Temp\Autopilot-ConfigMgr.csv`.
 5. Open the file in **Notepad** – not in Excel, Excel changes the hash and the encoding. Make it match the import format:
 
@@ -47,19 +45,10 @@ lab:
    1234-5678-9012-3456-7890-1234-56,,T0HyAgEAHAAAAAoAHgZhSgAACgCSBmFK...,Existing
    ```
 
-6. **Only if there is no reporting services point:** create the same file remotely. On SCCM, in an elevated PowerShell (as `SMART\Administrator`):
-
-   ```powershell
-   Install-Script -Name Get-WindowsAutopilotInfoCommunity -Force
-   & "C:\Program Files\WindowsPowerShell\Scripts\Get-WindowsAutopilotInfoCommunity.ps1" -Name CL1 -GroupTag Existing -OutputFile C:\Temp\Autopilot-ConfigMgr.csv
-   ```
-
-   The script reads the hash over WMI. If it fails with *RPC server unavailable*, the Windows Firewall on CL1 blocks remote WMI. VERIFY: remote parameter `-Name` in the community script.
-
 ## Import into Autopilot
 
-7. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Devices** → **Import** → select the CSV → **Import**. Importing can take several minutes – the portal shows a notification when it's done.
-8. Select **Sync**, then **Refresh** until CL1 appears. A second sync within 10 minutes returns an error – wait instead. CL1 is listed with its serial number, group tag `Existing` and profile status **Not assigned**.
+6. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Devices** → **Import** → select the CSV → **Import**. Importing can take several minutes – the portal shows a notification when it's done.
+7. Select **Sync**, then **Refresh** until CL1 appears. A second sync within 10 minutes returns an error – wait instead. CL1 is listed with its serial number, group tag `Existing` and profile status **Not assigned**.
 
 > **While you wait:** Look at the table in step 5 again. In production, which rows would you keep in one file? Who in your organization owns the step "clean the CSV" – and how do you make sure nobody opens it in Excel?
 
@@ -75,4 +64,4 @@ lab:
 
 **Why not register every client at once:** A registered device that is reset runs Autopilot. That is what you want for a migration wave – and a surprise for a device that should be reinstalled the old way. Register by wave, with a group tag per wave.
 
-<!-- Sources: Learn – How to prepare internet-based devices for co-management, section "Gather information from Configuration Manager" (report path, Export CSV); Manually register devices with Windows Autopilot (CSV format, no quotes/extra columns, case-sensitive headers, ANSI, no Excel, 500 rows; import several minutes, sync once per 10 min); Windows Autopilot for existing devices (assigned profile wins over JSON). VERIFY: reporting services point in the pod; header of the report CSV export; -Name in Get-WindowsAutopilotInfoCommunity. -->
+<!-- Sources: Learn – How to prepare internet-based devices for co-management, section "Gather information from Configuration Manager" (report path, Export CSV); Manually register devices with Windows Autopilot (CSV format, no quotes/extra columns, case-sensitive headers, ANSI, no Excel, 500 rows; import several minutes, sync once per 10 min); Windows Autopilot for existing devices (assigned profile wins over JSON). Reporting services point exists in the pod (Michael 2026-12-08). VERIFY: header of the report CSV export. -->

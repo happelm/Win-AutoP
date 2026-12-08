@@ -29,7 +29,7 @@ By the end of Day 2 CL1 has left ConfigMgr as an Entra joined Autopilot device, 
 | Lab | Title | Time |
 |---|---|---|
 | 6.0 | [Morning check](Instructions/Labs/LAB_06_0_morning-check.html) (draft) | 10 min |
-| 7.1 | [Move CL1 with Autopilot for existing devices](Instructions/Labs/LAB_07_1_move-cl1-with-autopilot-for-existing-devices.html) (draft) | 75 min |
+| 7.1 | [Move CL1 with Autopilot for existing devices](Instructions/Labs/LAB_07_1_move-cl1-with-autopilot-for-existing-devices.html) (draft) | 90 min |
 | 7.2 | [Deploy a hybrid joined device](Instructions/Labs/LAB_07_2_deploy-a-hybrid-joined-device.html) (draft) | 75 min (optional) |
 | 8.1 | [Brand the OOBE](Instructions/Labs/LAB_08_1_brand-the-oobe.html) (draft) | 45 min |
 | 8.2 | [Run the Autopilot companion](Instructions/Labs/LAB_08_2_run-the-autopilot-companion.html) (draft) | 20 min |

@@ -15,7 +15,7 @@ lab:
 
 **Why:** Microsoft recommends Microsoft Entra join for new devices, also with Autopilot. Many customers still ask for hybrid join. After this lab you can show them what it costs: a connector, an OU, a domain join profile, device sync and line of sight to a domain controller.
 
-> **Important:** CL4 needs line of sight to DC1 during OOBE – network and DNS of `smart.etc`. VERIFY: CL4's virtual switch and DNS in the pod.
+> **Important:** CL4 needs line of sight to DC1 during OOBE – network and DNS of `smart.etc`. In your pod every client has it, as in SCMI.
 
 ## Turn on device sync
 
@@ -108,4 +108,4 @@ lab:
 
 **Why Microsoft says no:** Hybrid join adds a domain controller dependency to OOBE, a server role (connector), an OU, sync delays and a second device object. Entra join with Cloud Kerberos trust reaches on-premises file shares without any of it.
 
-<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, from SCMI Lab 0.1, tested there). VERIFY: CL4 network/DNS to DC1; exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. -->
+<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, from SCMI Lab 0.1, tested there). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. -->
