@@ -42,18 +42,19 @@ lab:
 
 ## Import the Windows 11 image
 
-5. The pod's ConfigMgr has no Windows 11 image yet. Turn the prepared Windows 11 VHDX in `C:\Files` into a WIM that ConfigMgr can import. On SCCM, in an elevated PowerShell (replace `<name>` with the file name):
+5. The pod's ConfigMgr has no Windows 11 image yet. The lab host has a prepared, sysprepped Windows 11 VHDX in `C:\Files`. Turn it into a WIM on the lab host and copy the WIM into the SCCM VM. In an elevated PowerShell on the **lab host** (replace `<name>` with the file name and `SCCM` with the VM name from `Get-VM` if it differs):
 
    ```powershell
-   New-Item -ItemType Directory -Path 'C:\Sources\OS\Win11' -Force | Out-Null
    $vhd = Mount-DiskImage -ImagePath 'C:\Files\<name>.vhdx' -Access ReadOnly -PassThru
    $win = Get-Disk -Number ($vhd | Get-DiskImage).Number | Get-Partition | Get-Volume |
        Where-Object { $_.DriveLetter -and (Test-Path "$($_.DriveLetter):\Windows\System32") }
-   New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Sources\OS\Win11\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
+   New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Files\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
    Dismount-DiskImage -ImagePath 'C:\Files\<name>.vhdx'
+   Enable-VMIntegrationService -VMName SCCM -Name 'Guest Service Interface'
+   Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Sources\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
    ```
 
-   The capture takes 10–20 minutes – leave the window open and go on with step 7 and the package in a second console.
+   Capture and copy take 15–30 minutes – go on with step 7 and the package on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
 
 6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Sources\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
 7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
@@ -143,4 +144,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VERIFY: VHDX file name; VHDX is generalized (sysprepped) – a specialized install must not be applied by a task sequence; C:\Files on SCCM or on the lab host; pod source share; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). VERIFY: VHDX file name; pod source share; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
