@@ -37,6 +37,7 @@ lab:
 
 7. Select **Save**, wait a few minutes, then **Refresh**.
 8. Check the result in the Intune admin center → **Devices** → **Windows** → **Enrollment** → **Devices** (Windows Autopilot).
+9. Optional, with your smartphone: open the companion page on the phone, sign in and select **Scan barcode**. Scan the serial number label of any real device near you. The page shows each barcode it read – tap the serial number. A device that isn't registered in your tenant shows "No Autopilot device found", which proves the scan works. The trainer shows the full flow on the physical demo device.
 
 ### Checkpoint
 
@@ -44,5 +45,7 @@ lab:
 - [ ] CL1 shows group tag `Sales` and User2 as assigned user in Intune
 
 **Note:** The companion is a community-style tool from this course, not a Microsoft product. The new device name and user only take effect the next time the device runs OOBE – CL1 keeps its current name. Changing the group tag can move the device into another dynamic group and so to another deployment profile.
+
+**Staging mode:** Turn it on, enter a group tag (and optionally a user), then scan one device after the other. Each scan with exactly one match saves the values right away – the bench workflow of the Power Apps based community companion, without Power Apps, flows or a client secret.
 
 **Why delegated permissions:** The page has no secret and no server. Each call runs with your own token, so it can't do more than your Intune role allows.

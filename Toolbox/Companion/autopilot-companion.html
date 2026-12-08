@@ -48,13 +48,22 @@ title: 'Autopilot companion'
 </style>
 <style>
   .ap .list td input[type=checkbox] { margin: 0; }
+  .ap .scan { margin: 10px 0; }
+  .ap .scan video { width: 100%; max-height: 50vh; background: #000; border-radius: 6px; object-fit: cover; }
+  .ap .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .ap .chip { font-family: ui-monospace, Consolas, monospace; font-size: 14px; padding: 4px 10px; border-radius: 14px; border: 1px solid #0078d4; background: #fff; color: #0078d4; cursor: pointer; }
+  .ap .stage { border: 1px dashed #0078d4; border-radius: 6px; padding: 4px 12px 10px; margin: 12px 0; }
+  .ap .stage label.inline { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+  .ap .userpick { margin-top: 4px; }
+  @media (max-width: 900px) { .ap .blade { max-height: none; } }
+  @media (max-width: 600px) { .ap button { padding: 9px 14px; } .ap input[type=text] { font-size: 16px; padding: 8px; } }
   .ap .warn { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
 </style>
 
 <div class="ap">
 <h1>Autopilot companion</h1>
 
-<p><strong>Draft:</strong> a browser-only page for the service desk and the staging bench. Find Autopilot devices by serial number or group tag, then set the group tag, the assigned user and the device name before the device goes through OOBE. You sign in with your own account, so Intune RBAC applies and the Intune audit log shows you. Nothing is sent anywhere except to Microsoft sign-in and Microsoft Graph.</p>
+<p><strong>Draft:</strong> a browser-only page for the service desk and the staging bench. Scan the serial number barcode with the phone or tablet camera (or type it), then set the group tag, the assigned user and the device name before the device goes through OOBE. You sign in with your own account, so Intune RBAC applies and the Intune audit log shows you. Nothing is sent anywhere except to Microsoft sign-in and Microsoft Graph.</p>
 
 <p class="warn">Community-style tool from this course, not a Microsoft product. Test it in a lab tenant first. The device name only applies to Microsoft Entra join profiles that use a name template.</p>
 
@@ -78,10 +87,25 @@ title: 'Autopilot companion'
   <header><h3>Find Autopilot devices</h3></header>
   <label for="q">Serial number or group tag <span class="hint">part of the serial number, or the exact group tag</span></label>
   <input type="text" id="q" autocomplete="off" spellcheck="false">
+  <p class="hint">A USB or Bluetooth barcode scanner works too: it types into this field and sends Enter.</p>
   <div class="actions">
-    <button class="primary" id="findSerial">Find by serial</button>
+    <button class="primary" id="scanBtn">Scan barcode</button>
+    <button id="findSerial">Find by serial</button>
     <button id="findTag">Find by group tag</button>
     <button id="syncAp" title="Imports new registrations from OEM and partner uploads">Sync Autopilot service</button>
+  </div>
+  <div class="scan hidden" id="scanBox">
+    <video id="video" playsinline muted></video>
+    <p class="hint">Point the camera at the label. Labels carry several barcodes – tap the serial number below.</p>
+    <div class="chips" id="chips"></div>
+    <div class="actions" style="margin-top:0"><button id="scanStop">Stop camera</button></div>
+  </div>
+  <div class="stage">
+    <label class="inline"><input type="checkbox" id="stageOn"> Staging mode <span class="hint">apply these values to each scanned device</span></label>
+    <div class="row">
+      <div><label for="stageTag">Group tag</label><input type="text" id="stageTag" spellcheck="false"></div>
+      <div><label for="stageUpn">Assigned user <span class="hint">UPN, optional</span></label><input type="text" id="stageUpn" spellcheck="false"></div>
+    </div>
   </div>
   <div class="msg" id="findMsg"></div>
   <table class="list" id="results"></table>
@@ -98,7 +122,9 @@ title: 'Autopilot companion'
   <label for="fTag">Group tag <span class="hint">feeds [OrderID] in dynamic groups</span></label>
   <input type="text" id="fTag" spellcheck="false">
   <label for="fUpn">Assigned user <span class="hint">UPN – prefills the sign-in page, user-driven only</span></label>
-  <input type="text" id="fUpn" spellcheck="false">
+  <input type="text" id="fUpn" spellcheck="false" autocomplete="off">
+  <div class="actions userpick" style="margin-top:4px"><button class="small" id="userFind">Find user</button></div>
+  <table class="list" id="userList"></table>
   <label for="fName">Device name <span class="hint">max 15 characters, Entra join only</span></label>
   <input type="text" id="fName" maxlength="15" spellcheck="false">
   <div class="actions">
@@ -206,15 +232,21 @@ title: 'Autopilot companion'
   }
 
   function term() { return $('q').value.trim().replace(/["\\]/g, ''); }
-  $('findSerial').addEventListener('click', function () {
+  async function findSerial(scanned) {
     var s = term(); if (s.length < 3) { setMsg($('findMsg'), 'Type at least three characters of the serial number.', 'err'); return; }
-    find("contains(serialNumber,'" + odq(s) + "')", 'with "' + s + '" in the serial number');
-  });
+    await find("contains(serialNumber,'" + odq(s) + "')", 'with "' + s + '" in the serial number');
+    if (list.length !== 1) return;
+    if (scanned && $('stageOn').checked) {
+      try { await stage(list[0]); } catch (e) { setMsg($('findMsg'), 'Staging failed – ' + e.message, 'err'); }
+    } else { openDevice(list[0].id); }
+  }
+  $('findSerial').addEventListener('click', function () { findSerial(false); });
   $('findTag').addEventListener('click', function () {
     var s = term(); if (!s) { setMsg($('findMsg'), 'Type a group tag.', 'err'); return; }
     find("groupTag eq '" + odq(s) + "'", 'with group tag ' + s);
   });
-  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('findSerial').click(); });
+  // Enter comes from typing or from a keyboard-wedge barcode scanner – both count as a scan for staging mode
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); findSerial(true); } });
 
   $('syncAp').addEventListener('click', async function () {
     setMsg($('findMsg'), 'Starting sync …');
@@ -230,6 +262,79 @@ title: 'Autopilot companion'
     tr.classList.add('sel');
     openDevice(list[+tr.dataset.i].id);
   });
+
+
+  // ---------- barcode scan ----------
+  // Native BarcodeDetector where the platform has it (Chrome on Android, macOS, ChromeOS);
+  // elsewhere (Windows, iOS) the MIT-licensed ZXing-based ponyfill from jsDelivr.
+  var FORMATS = ['code_128', 'code_39', 'code_93', 'data_matrix', 'qr_code', 'ean_13', 'upc_a'];
+  var stream = null, timer = null, seen = {}, detector = null;
+
+  async function getDetector() {
+    if (detector) return detector;
+    if ('BarcodeDetector' in window) {
+      try {
+        var fm = await window.BarcodeDetector.getSupportedFormats();
+        if (fm && fm.indexOf('code_128') >= 0) { detector = new window.BarcodeDetector({ formats: FORMATS.filter(function (f) { return fm.indexOf(f) >= 0; }) }); return detector; }
+      } catch (e) {}
+    }
+    var mod = await import('https://fastly.jsdelivr.net/npm/barcode-detector@3.2.5/dist/es/ponyfill.js');
+    detector = new mod.BarcodeDetector({ formats: FORMATS });
+    return detector;
+  }
+
+  async function startScan() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setMsg($('findMsg'), 'No camera access in this browser (the page must run over HTTPS).', 'err'); return; }
+    setMsg($('findMsg'), 'Starting camera …');
+    try {
+      var det = await getDetector();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      var v = $('video'); v.srcObject = stream; await v.play();
+      seen = {}; $('chips').innerHTML = ''; show('scanBox', true); setMsg($('findMsg'), '');
+      var busy = false;
+      timer = setInterval(async function () {
+        if (busy || v.readyState < 2) return; busy = true;
+        try {
+          var codes = await det.detect(v);
+          codes.forEach(function (c) {
+            var val = String(c.rawValue || '').trim();
+            if (!val || seen[val]) return; seen[val] = true;
+            if (navigator.vibrate) navigator.vibrate(40);
+            var b = document.createElement('button'); b.className = 'chip'; b.textContent = val; b.title = c.format; b.dataset.val = val;
+            $('chips').appendChild(b);
+          });
+        } catch (e) {} finally { busy = false; }
+      }, 250);
+    } catch (e) { stopScan(); setMsg($('findMsg'), 'Camera or scanner failed – ' + e.message, 'err'); }
+  }
+
+  function stopScan() {
+    if (timer) clearInterval(timer); timer = null;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
+    show('scanBox', false);
+  }
+
+  $('scanBtn').addEventListener('click', startScan);
+  $('scanStop').addEventListener('click', stopScan);
+  $('chips').addEventListener('click', function (e) {
+    var val = e.target.dataset && e.target.dataset.val; if (!val) return;
+    stopScan(); $('q').value = val; findSerial(true);
+  });
+
+  // ---------- staging mode ----------
+  $('stageOn').checked = load('stageOn') === '1'; $('stageTag').value = load('stageTag'); $('stageUpn').value = load('stageUpn');
+  ['stageTag', 'stageUpn'].forEach(function (id) { $(id).addEventListener('change', function () { store(id, $(id).value.trim()); }); });
+  $('stageOn').addEventListener('change', function () { store('stageOn', $('stageOn').checked ? '1' : ''); });
+
+  async function stage(d) {
+    var tag = $('stageTag').value.trim(), upn = $('stageUpn').value.trim();
+    if (!tag && !upn) { setMsg($('findMsg'), 'Staging mode is on, but no group tag or user is set.', 'err'); return; }
+    var body = {};
+    if (tag) body.groupTag = tag;
+    if (upn) { body.userPrincipalName = upn; body.addressableUserName = await addressable(upn); }
+    await graph('POST', AP + '/' + d.id + '/updateDeviceProperties', body);
+    setMsg($('findMsg'), d.serialNumber + ': ' + (tag ? 'group tag ' + tag : '') + (tag && upn ? ', ' : '') + (upn ? 'user ' + upn : '') + ' saved. Scan the next device.', 'ok');
+  }
 
   // ---------- detail ----------
   document.querySelector('.ap .blades').addEventListener('click', function (e) { var id = e.target.dataset && e.target.dataset.close; if (id) show(id, false); });
@@ -281,6 +386,23 @@ title: 'Autopilot companion'
     catch (e) { setMsg($('actMsg'), 'Remove failed – ' + e.message, 'err'); }
   });
   $('btnRefresh').addEventListener('click', function () { if (current) openDevice(current.id); });
+
+
+  // ---------- user picker ----------
+  $('userFind').addEventListener('click', async function () {
+    var s = $('fUpn').value.trim().replace(/'/g, "''");
+    if (s.length < 2) { setMsg($('actMsg'), 'Type the start of a UPN or name first.', 'err'); return; }
+    $('userList').innerHTML = '<tr><td>Searching …</td></tr>';
+    try {
+      var r = await graph('GET', "v1.0/users?$filter=" + encodeURIComponent("startswith(userPrincipalName,'" + s + "') or startswith(displayName,'" + s + "')") + '&$select=displayName,userPrincipalName&$top=10');
+      var us = r.value || [];
+      $('userList').innerHTML = us.length ? us.map(function (u) { return '<tr class="pick" data-upn="' + esc(u.userPrincipalName) + '"><td>' + esc(u.displayName) + '<br><span class="hint">' + esc(u.userPrincipalName) + '</span></td></tr>'; }).join('') : '<tr><td>No user found.</td></tr>';
+    } catch (e) { $('userList').innerHTML = '<tr><td>' + esc(e.message) + '</td></tr>'; }
+  });
+  $('userList').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-upn]'); if (!tr) return;
+    $('fUpn').value = tr.dataset.upn; $('userList').innerHTML = '';
+  });
 
   // ---------- bulk group tag ----------
   $('bulkApply').addEventListener('click', async function () {
