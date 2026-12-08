@@ -7,20 +7,105 @@ lab:
 
 # Lab 7.2 – Deploy a hybrid joined device
 
-**Estimated time:** 45 minutes · *optional*
+**Estimated time:** 75 minutes · *optional*
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Deploy one device user-driven with Microsoft Entra hybrid join – to understand the moving parts, not to recommend it.
+**Goal:** Deploy CL4 user-driven with Microsoft Entra hybrid join – to see every moving part, not to recommend it.
 
-**Why:** Microsoft doesn't recommend hybrid join for new devices, also not via Autopilot. Many customers still ask for it.
+**Why:** Microsoft recommends Microsoft Entra join for new devices, also with Autopilot. Many customers still ask for hybrid join. After this lab you can show them what it costs: a connector, an OU, a domain join profile, device sync and line of sight to a domain controller.
 
-1. Install the Intune Connector for Active Directory on SRV1 and allow it to create computer objects in `OU=Cloud\Autopilot`. VERIFY: OU name.
-2. Create a domain join configuration profile and a user-driven hybrid join deployment profile.
-3. Deploy a device in OOBE with line of sight to DC1 and sign in as User2. VERIFY: which VM (CL4 after wipe).
-4. Trace the ODJ blob: connector log, computer object, `dsregcmd /status`.
+> **Important:** CL4 needs line of sight to DC1 during OOBE – network and DNS of `smart.etc`. VERIFY: CL4's virtual switch and DNS in the pod.
+
+## Turn on device sync
+
+1. Entra admin center → Entra Connect → Cloud sync → your configuration → Properties → Basics: enable **device sync** (this course left it off in Lab 0.1).
+2. On DC1, create the service connection point as in SCMI Lab 0.1: download `ConfigureSCP.ps1` from the Learn page *Configure device sync with Microsoft Entra Cloud Sync*, unblock it and run it in an elevated PowerShell with your verified domain and tenant ID (Entra admin center → Overview):
+
+   ```powershell
+   .\ConfigureSCP.ps1 -Domain <your verified tenant domain> -TenantId <your tenant ID>
+   ```
+
+3. **Active Directory Users and Computers** → `OU=Cloud` → New → Organizational Unit `Autopilot`. Its distinguished name is `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` – inside the Cloud Sync scope, so the new computer objects are synced.
+
+## Install the Intune Connector for Active Directory
+
+4. On SRV1, signed in as `SMART\Administrator`: Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Intune Connector for Active Directory** → Add → **Download the on-premises Intune Connector for Active Directory** (`ODJConnectorBootstrapper.exe`). Run it, finish setup and select **Launch Intune Connector for Active Directory**.
+5. Enrollment tab → **Sign In** with your tenant admin (needs an Intune license). Note the name of the managed service account the connector creates (`msaODJ` plus five characters). Close the window.
+6. Allow the MSA to create computers in the new OU. Open `C:\Program Files\Microsoft Intune\ODJConnector\ODJConnectorEnrollmentWizard\ODJConnectorEnrollmentWizard.exe.config` in Notepad (as administrator) and set:
+
+   ```xml
+   <add key="OrganizationalUnitsUsedForOfflineDomainJoin" value="OU=Autopilot,OU=Cloud,DC=smart,DC=etc" />
+   ```
+
+   Save. Start menu → Intune Connector for Active Directory → Enrollment tab → **Configure Managed Service Account** → OK.
+
+7. Intune admin center → Intune Connector for Active Directory → Refresh: SRV1 is **Active**, version 6.2501.2000.5 or later.
+
+## Register CL4 and build the profiles
+
+8. Register CL4 as in Lab 3.1 (checkpoint `OOBE`, Shift+F10, script), but with group tag `Hybrid`:
+
+   ```powershell
+   Get-WindowsAutopilotInfoCommunity -Online -GroupTag Hybrid
+   ```
+
+   **Turn off** CL4 after the import. Delete the old CL4 record from Lab 5.1 in Intune (Devices → Windows → CL4 → Delete) so you don't confuse the two.
+
+9. Entra admin center → Groups → New group: security, **Dynamic Device**, name `Autopilot-Hybrid`, rule:
+
+   ```text
+   (device.devicePhysicalIds -any (_ -eq "[OrderID]:Hybrid"))
+   ```
+
+10. Intune admin center → Windows Autopilot → Deployment profiles → Create profile → Windows PC. Name `Autopilot-Hybrid UD`:
+
+    | Setting | Value |
+    |---|---|
+    | Deployment mode | User-Driven |
+    | Join to Microsoft Entra ID as | Microsoft Entra hybrid joined |
+    | Skip AD connectivity check | No |
+    | Microsoft Software License Terms / Privacy settings / Hide change account options | Hide |
+    | User account type | Standard |
+    | Language (Region) | German (Austria) |
+    | Automatically configure keyboard | Yes |
+
+    There is no name template – in hybrid join the domain join profile names the device. Assign to `Autopilot-Hybrid`.
+
+11. Devices → Configuration → Create → **Windows 10 and later** → Templates → **Domain Join**. Name `Domain join – Autopilot`:
+
+    | Setting | Value |
+    |---|---|
+    | Computer name prefix | `HYB-` |
+    | Domain name | `smart.etc` |
+    | Organizational unit | `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` |
+
+    Assign to `Autopilot-Hybrid`.
+
+12. Wait until CL4 shows profile status **Assigned** in Windows Autopilot → Devices.
+
+## Deploy CL4
+
+13. Apply checkpoint `OOBE` on CL4, start it and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
+14. After the restart, Windows shows the domain sign-in. Sign in as `SMART\User2`.
+15. Trace the blob:
+
+    | Where | What you look for |
+    |---|---|
+    | SRV1 → Event Viewer → Applications and Services Logs → Microsoft → Intune → **ODJConnectorService** → Admin/Operational | the request for CL4 and the blob that was created |
+    | DC1 → ADUC → `OU=Autopilot` | computer object `HYB-…` created by `msaODJ…` |
+    | CL4 → `dsregcmd /status` | `DomainJoined : YES`; `AzureAdJoined` becomes YES once Cloud Sync has synced the computer and the hybrid join task ran |
+    | Entra admin center → Devices | first the Autopilot object, later a second object *Microsoft Entra hybrid joined* |
 
 ### Checkpoint
 
-- [ ] The device is domain joined and hybrid joined
+- [ ] SRV1 is an active Intune Connector for Active Directory
+- [ ] CL4 is named `HYB-…`, domain joined and in `OU=Autopilot`
+- [ ] `dsregcmd /status` on CL4 shows `AzureAdJoined : YES` (may take until the next sync cycle and sign-in)
 - [ ] You can name where the ODJ blob comes from and why the device needs line of sight to a DC
+
+**Note:** The Intune Connector for Active Directory runs as a managed service account and by default may only create computers in the **Computers** container. Each OU must be listed in the config file and confirmed with **Configure Managed Service Account**. Connector versions older than 6.2501.2000.5 can no longer process requests.
+
+**Why Microsoft says no:** Hybrid join adds a domain controller dependency to OOBE, a server role (connector), an OU, sync delays and a second device object. Entra join with Cloud Kerberos trust reaches on-premises file shares without any of it.
+
+<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, from SCMI Lab 0.1, tested there). VERIFY: CL4 network/DNS to DC1; exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. -->
