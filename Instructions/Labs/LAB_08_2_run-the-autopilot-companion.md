@@ -26,7 +26,7 @@ lab:
 2. In the new app → **API permissions** → **Add a permission** → **Microsoft Graph** → **Delegated permissions**: add `DeviceManagementServiceConfig.ReadWrite.All` and `User.ReadBasic.All`. Select **Grant admin consent for** your tenant.
 3. Copy **Application (client) ID** and **Directory (tenant) ID** from the **Overview** page.
 4. Open the companion page, enter both IDs and select **Sign in**. Sign in with your tenant admin account.
-5. On CL1, read the serial number with `(Get-CimInstance Win32_BIOS).SerialNumber`. In the companion, find CL1 with its first characters. CL1 is registered since Lab 7.1.
+5. On CL1, read the serial number with `(Get-CimInstance Win32_BIOS).SerialNumber`. In the companion, find CL1 with its first characters. CL1 is registered since Lab 3.2.
 6. Select CL1 and set:
 
     | Setting | Value |
