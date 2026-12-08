@@ -18,7 +18,7 @@ lab:
 ## Refresh the inventory of CL1
 
 1. CL1 has a new serial number since Lab 0.1. Sign in to CL1, open **Configuration Manager** in Control Panel → **Actions** → **Hardware Inventory Cycle** → **Run Now**.
-2. While you wait (the inventory reaches the site after a few minutes): on SCCM, ConfigMgr console → Assets and Compliance → Devices → right-click CL1 → Start → **Resource Explorer** → Hardware → **PC BIOS**. When **Serial Number** shows the new serial from Lab 0.1, the inventory has arrived. If not, close Resource Explorer and open it again after two minutes.
+2. While you wait (the inventory reaches the site after a few minutes): on SCCM, ConfigMgr console → Assets and Compliance → Devices → right-click CL1 → Start → **Resource Explorer** → Hardware → **PC BIOS**. When **Serial Number** shows the new serial from Lab 0.1, the inventory has arrived. If not, close Resource Explorer and open it again after two minutes. If it still shows the old serial after ten minutes, run **Discovery Data Collection Cycle** on CL1 as well and look in Monitoring → System Status → **Conflicting Records**: the new BIOS GUID changes the hardware ID ConfigMgr uses to recognize the client, and with manual conflict resolution the site waits for you to merge the record. VERIFY: conflict behavior in the pod (Hierarchy Settings → Client Approval and Conflicting Records).
 
 ## Export the report
 
@@ -33,6 +33,7 @@ lab:
    |---|---|
    | First line | exactly `Device Serial Number,Windows Product ID,Hardware Hash,Group Tag` |
    | Rows | one per device, only CL1 for this lab – delete the other rows |
+| Serial number | must match the new serial in Resource Explorer – an old row means an old hash |
    | Windows Product ID | may stay empty (two commas in a row) |
 | Quotes, extra columns | remove both – headers are case-sensitive |
    | Group Tag | add `,Existing` at the end of the CL1 row |
