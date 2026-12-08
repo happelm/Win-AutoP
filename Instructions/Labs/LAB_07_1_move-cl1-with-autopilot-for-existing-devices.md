@@ -42,20 +42,20 @@ lab:
 
 ## Import the Windows 11 image
 
-5. The pod's ConfigMgr has no Windows 11 image yet. Mount the Windows 11 Enterprise ISO on SCCM (the trainer tells you where it is) and copy `sources\install.wim` to `C:\Sources\OS\Win11\`:
+5. The pod's ConfigMgr has no Windows 11 image yet. Turn the prepared Windows 11 VHDX in `C:\Files` into a WIM that ConfigMgr can import. On SCCM, in an elevated PowerShell (replace `<name>` with the file name):
 
    ```powershell
    New-Item -ItemType Directory -Path 'C:\Sources\OS\Win11' -Force | Out-Null
-   $iso = Mount-DiskImage -ImagePath '<path to the Windows 11 ISO>' -PassThru
-   $drive = ($iso | Get-Volume).DriveLetter
-   Copy-Item "$($drive):\sources\install.wim" 'C:\Sources\OS\Win11\' -Force
-   Get-WindowsImage -ImagePath 'C:\Sources\OS\Win11\install.wim' | Select-Object ImageIndex, ImageName
-   Dismount-DiskImage -ImagePath '<path to the Windows 11 ISO>'
+   $vhd = Mount-DiskImage -ImagePath 'C:\Files\<name>.vhdx' -Access ReadOnly -PassThru
+   $win = Get-Disk -Number ($vhd | Get-DiskImage).Number | Get-Partition | Get-Volume |
+       Where-Object { $_.DriveLetter -and (Test-Path "$($_.DriveLetter):\Windows\System32") }
+   New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Sources\OS\Win11\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
+   Dismount-DiskImage -ImagePath 'C:\Files\<name>.vhdx'
    ```
 
-   Note the index of **Windows 11 Enterprise**. If the ISO contains `install.esd` instead of `install.wim`, it's consumer media – ask the trainer for the business ISO.
+   The capture takes 10–20 minutes – leave the window open and go on with step 7 and the package in a second console.
 
-6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Sources\OS\Win11\install.wim`. Select **Extract a specific image index** and choose Windows 11 Enterprise, so the package only carries one edition. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
+6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Sources\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
 7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
 
    > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in step 15 does.
@@ -70,7 +70,7 @@ lab:
    | Task sequence information | Name | `Autopilot for existing devices – Existing` |
    | Task sequence information | Boot image | the x64 boot image of the site |
    | Install Windows | Image package | `Windows 11 Enterprise` (step 6) |
-   | Install Windows | Image index | Enterprise |
+   | Install Windows | Image index | 1 |
    | Install Windows | Partition and format the target computer | selected |
    | Install Windows | Configure task sequence for use with BitLocker | **not** selected |
    | Install Windows | Product key | empty |
@@ -143,4 +143,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr (Michael 2026-12-08) -> import step added. VERIFY: pod source share, ISO location, 'Extract a specific image index' label; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VERIFY: VHDX file name; VHDX is generalized (sysprepped) – a specialized install must not be applied by a task sequence; C:\Files on SCCM or on the lab host; pod source share; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
