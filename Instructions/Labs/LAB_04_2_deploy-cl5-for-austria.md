@@ -53,7 +53,7 @@ lab:
 
    **Assignments** → Included groups → **Add groups** → `Autopilot-Austria`. Then **Create**.
 
-   > **Why not German (Austria) in the profile:** The image has no German language pack. The profile could only select a language that is already installed – OOBE runs in English (US), and the Win32 app below brings German.
+   > **Why not German (Austria) in the profile:** The profile can only select a language that is already in the image.
 
 ## Package the language app
 
@@ -136,18 +136,9 @@ lab:
 
 11. Hyper-V Manager: start CL5 and connect. OOBE runs in English (US) and shows your branding on the work account page.
 
-    > **Keyboard in OOBE:** The profile hides the keyboard page and OOBE uses the US layout of the image. On a German keyboard type **@** with **Shift+2**, **Y** and **Z** are swapped, and **-** is on the **ß** key. German only arrives with the language app after the restart.
+    > **Keyboard in OOBE:** US layout – on a German keyboard **@** is **Shift+2**, **Y** and **Z** are swapped.
 
-12. Sign in as User2 (`user2@<your tenant domain>`). In the **Device setup** phase of the ESP, expand **Apps**: `German (Austria) language and region` downloads and installs. This is the longest step – Windows Update delivers the language pack. Use the time to read the note on Learn's limits below.
-
-    With all optional features the install took about 35 minutes in our lab test (3 GB RAM). To watch the progress, press **Shift+F10**, start `powershell` and run:
-
-    ```powershell
-    Get-WindowsCapability -Online | Where-Object Name -like '*de-DE*' | Format-Table Name, State
-    Get-DeliveryOptimizationStatus | Format-Table FileId, FileSize, BytesFromHttp, Status
-    ```
-
-    The first command shows each language component switching from `NotPresent` to `Installed`, the second the download.
+12. Sign in as User2 (`user2@<your tenant domain>`). In the **Device setup** phase of the ESP, expand **Apps**: `German (Austria) language and region` downloads and installs – the longest step of the lab.
 
 13. The device restarts after the app (exit code 3010). The account setup phase and the first sign-in of User2 already run in German.
 14. On CL5, right-click Start → **Terminal**:
@@ -184,7 +175,7 @@ lab:
 17. On CL5, as User2: open **Company Portal** (**Unternehmensportal**) → **Apps** → `French language pack` → **Install**. Wait until it shows **Installed** – the download takes several minutes.
 18. Settings → **Time & language** → **Language & region**: French is listed. Select it under **Windows display language**, sign out and sign in again. Switch back to German the same way.
 
-    > **Why available and not required:** Required would install French on every device of the group and cost ESP time. An available app is installed only by the users who ask for it – after the desktop, without blocking the deployment.
+    > **Why available:** Only users who ask for French get it – after the desktop, without slowing down the ESP.
 
 ### Checkpoint
 
@@ -196,12 +187,8 @@ lab:
 - [ ] You can explain why the profile setting **Language (Region)** doesn't install German
 - [ ] Optional: User2 installed French from the Company Portal and switched the display language
 
-**Note:** The Learn page of the **LanguagePackManagement CSP** lists it for Windows Insider Preview only, and installing goes through an *Execute* node – there is no settings catalog setting you could add to an Autopilot profile. The PowerShell module `LanguagePackManagement` (Windows 11 and Windows Server 2022 or later) is the supported way for an app.
+**Note:** The LanguagePackManagement CSP can't do this yet – Learn lists it for Windows Insider Preview only.
 
-**Note:** Windows 11 removes preinstalled languages that no user has used, through the scheduled task `LPRemove`. A language installed by `Install-Language -CopyToSettings` is the system preferred UI language and isn't touched. If you preinstall several languages in an image, the policy `BlockCleanupOfUnusedPreinstalledLangPacks` keeps them.
-
-**Note:** Another country is another group tag, profile, app parameter set and ESP – for example `-Language fr-FR -Culture fr-CH -GeoId 223 -InputMethod '100C:0000100C'` for Switzerland (French). Keep the profiles identical otherwise. Large OEM customers get multi-language images with an `Oobe.xml` per region instead; then the profile can pick the language.
-
-**Note:** `Install-Language` needs Windows Update access. Behind a proxy or with Windows Update blocked during the ESP, the app times out – the 90-minute ESP limit and the log in `%ProgramData%\Smart` show you where.
+**Note:** Another country = another group tag, profile, ESP and app parameter set, for example `-Language fr-FR -Culture fr-CH -GeoId 223 -InputMethod '100C:0000100C'` for Switzerland (French).
 
 <!-- Sources: Learn – Install-Language (LanguagePackManagement, -CopyToSettings), Set-SystemPreferredUILanguage, Copy-UserInternationalSettingsToSystem (Windows 11, WelcomeScreen/NewUser, restart), LanguagePackManagement CSP (Insider only, StartInstallation execute), Language packs for Windows (LPRemove, BlockCleanupOfUnusedPreinstalledLangPacks), Windows Autopilot profile settings (Language (Region)), Prepare Win32 app content for upload (IntuneWinAppUtil -c -s -o -q), Win32 app management (return code 3010 soft reboot, 32-bit IME -> Sysnative), Table of Geographical Locations (GeoId 14 Austria). Lab test 2026-12-17 (Michael): worked, German everywhere incl. sign-in screen, no language switcher in the taskbar; ~35 min with all features at 3 GB RAM. VERIFY: runtime with -ExcludeFeatures; optional part – whether fr-FR installed by SYSTEM without -CopyToSettings appears for User2 under Windows display language right away; Company Portal app name in German UI; runtime of Install-Language in the ESP (download size, minutes); ESP soft reboot on 3010 during device setup; Set-WinUserLanguageList/Set-Culture as SYSTEM + Copy-UserInternationalSettingsToSystem yields de-AT for the first user; keyboard layout 0C07:00000407 shown as German (Austria) / German; Win32 app wizard labels (Create vs Add). -->

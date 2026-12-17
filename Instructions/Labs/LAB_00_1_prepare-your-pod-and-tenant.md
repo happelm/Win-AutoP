@@ -96,11 +96,7 @@ lab:
 - [ ] CL1 and CL2 report a new BIOS serial number
 - [ ] CL5 has 6 GB RAM; CL3 to CL6 are turned off in OOBE
 
-**Note:** Learn asks for at least 2 virtual processors and 4 GB RAM for Autopilot VMs (Windows Autopilot device guidelines) – with less, OOBE can hang during the enrollment status page. In this pod 4 vCPUs and 3 GB work for all labs (lab test 2026-12). The language pack download and install in Lab 4.2 ran for about 35 minutes with 3 GB – that's why CL5 gets 6 GB.
-
 **Note:** The hardware hash includes the serial number, and Windows Autopilot matches a device by its hash. A new serial number and BIOS GUID make a cloned VM a device that no tenant has registered. A device that is still registered in another tenant can't be imported into yours (error 808, *ZtdDeviceAssignedToOtherTenant*) – only the other tenant, or Microsoft Support with proof of ownership, can remove that registration.
-
-**Why no checkpoints:** Every Autopilot device in this course starts from a fresh OOBE exactly once – CL3 (Lab 4.1), CL4 (Lab 5.1), CL5 (Lab 4.2), CL6 (Lab 7.2 or Lab 10.1). A second deployment of the same device goes through an Autopilot Reset (Lab 9.1) or an Intune wipe (Lab 8.1), the way it works in production. A Hyper-V checkpoint restores a disk that the tenant has already forgotten, or still remembers: the Entra device, the Intune record and the Autopilot record no longer match.
 
 **Note:** A wrong scoping filter produces no error – the Cloud Sync configuration shows healthy and syncs nothing. If the scope was wrong, delete the configuration and create it again. To test one user, use **Provision on demand** with the distinguished name of User1.
 
