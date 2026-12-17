@@ -72,7 +72,7 @@ lab:
 
    | Step | Cmdlet | What it changes |
    |---|---|---|
-   | 1 | `Install-Language -CopyToSettings` | Downloads the German language pack and features from Windows Update and makes German the system preferred UI language |
+   | 1 | `Install-Language -CopyToSettings -ExcludeFeatures` | Downloads the German language pack from Windows Update – without the optional features speech, handwriting and OCR (`-AllFeatures` adds them) – and makes German the system preferred UI language |
    | 2 | `Set-SystemPreferredUILanguage` | Sets German as system preferred UI language (again, in case the language was already installed) |
    | 3 | `Set-WinUserLanguageList`, `Set-Culture`, `Set-WinHomeLocation`, `Set-WinSystemLocale` | Keyboard, regional format, home location Austria, system locale – for the account that runs the script (SYSTEM) |
    | 4 | `Copy-UserInternationalSettingsToSystem` | Copies those settings to the welcome screen and to every new user profile |
@@ -140,7 +140,17 @@ lab:
 
     > **Keyboard in OOBE:** The profile hides the keyboard page and OOBE uses the US layout of the image. On a German keyboard type **@** with **Shift+2**, **Y** and **Z** are swapped, and **-** is on the **ß** key. German only arrives with the language app after the restart.
 
-12. Sign in as User2 (`user2@<your tenant domain>`). In the **Device setup** phase of the ESP, expand **Apps**: `German (Austria) language and region` downloads and installs. This is the longest step – Windows Update delivers the language pack and its features. Use the time to read the note on Learn's limits below.
+12. Sign in as User2 (`user2@<your tenant domain>`). In the **Device setup** phase of the ESP, expand **Apps**: `German (Austria) language and region` downloads and installs. This is the longest step – Windows Update delivers the language pack. Use the time to read the note on Learn's limits below.
+
+    With all optional features the install took about 35 minutes in our lab test (3 GB RAM). To watch the progress, press **Shift+F10**, start `powershell` and run:
+
+    ```powershell
+    Get-WindowsCapability -Online | Where-Object Name -like '*de-DE*' | Format-Table Name, State
+    Get-DeliveryOptimizationStatus | Format-Table FileId, FileSize, BytesFromHttp, Status
+    ```
+
+    The first command shows each language component switching from `NotPresent` to `Installed`, the second the download.
+
 13. The device restarts after the app (exit code 3010). The account setup phase and the first sign-in of User2 already run in German.
 14. On CL5, right-click Start → **Terminal**:
 
@@ -196,4 +206,4 @@ lab:
 
 **Note:** `Install-Language` needs Windows Update access. Behind a proxy or with Windows Update blocked during the ESP, the app times out – the 90-minute ESP limit and the log in `%ProgramData%\Smart` show you where.
 
-<!-- Sources: Learn – Install-Language (LanguagePackManagement, -CopyToSettings), Set-SystemPreferredUILanguage, Copy-UserInternationalSettingsToSystem (Windows 11, WelcomeScreen/NewUser, restart), LanguagePackManagement CSP (Insider only, StartInstallation execute), Language packs for Windows (LPRemove, BlockCleanupOfUnusedPreinstalledLangPacks), Windows Autopilot profile settings (Language (Region)), Prepare Win32 app content for upload (IntuneWinAppUtil -c -s -o -q), Win32 app management (return code 3010 soft reboot, 32-bit IME -> Sysnative), Table of Geographical Locations (GeoId 14 Austria). VERIFY: optional part – whether fr-FR installed by SYSTEM without -CopyToSettings appears for User2 under Windows display language right away; Company Portal app name in German UI; runtime of Install-Language in the ESP (download size, minutes); ESP soft reboot on 3010 during device setup; Set-WinUserLanguageList/Set-Culture as SYSTEM + Copy-UserInternationalSettingsToSystem yields de-AT for the first user; keyboard layout 0C07:00000407 shown as German (Austria) / German; Win32 app wizard labels (Create vs Add). -->
+<!-- Sources: Learn – Install-Language (LanguagePackManagement, -CopyToSettings), Set-SystemPreferredUILanguage, Copy-UserInternationalSettingsToSystem (Windows 11, WelcomeScreen/NewUser, restart), LanguagePackManagement CSP (Insider only, StartInstallation execute), Language packs for Windows (LPRemove, BlockCleanupOfUnusedPreinstalledLangPacks), Windows Autopilot profile settings (Language (Region)), Prepare Win32 app content for upload (IntuneWinAppUtil -c -s -o -q), Win32 app management (return code 3010 soft reboot, 32-bit IME -> Sysnative), Table of Geographical Locations (GeoId 14 Austria). Lab test 2026-12-17 (Michael): worked, German everywhere incl. sign-in screen, no language switcher in the taskbar; ~35 min with all features at 3 GB RAM. VERIFY: runtime with -ExcludeFeatures; optional part – whether fr-FR installed by SYSTEM without -CopyToSettings appears for User2 under Windows display language right away; Company Portal app name in German UI; runtime of Install-Language in the ESP (download size, minutes); ESP soft reboot on 3010 during device setup; Set-WinUserLanguageList/Set-Culture as SYSTEM + Copy-UserInternationalSettingsToSystem yields de-AT for the first user; keyboard layout 0C07:00000407 shown as German (Austria) / German; Win32 app wizard labels (Create vs Add). -->

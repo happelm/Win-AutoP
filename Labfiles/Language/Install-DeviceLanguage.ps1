@@ -4,8 +4,9 @@
 .DESCRIPTION
     Runs as Win32 app in system context during the device phase of the enrollment status page, before the
     first user profile exists. Default: German display language on an English (US) image, Austrian region.
-      1. Install-Language (LanguagePackManagement module, Windows 11) downloads the language pack and
-         features from Windows Update; -CopyToSettings makes it the system preferred UI language and the
+      1. Install-Language (LanguagePackManagement module, Windows 11) downloads the language pack from
+         Windows Update - by default without the optional features (speech, handwriting, OCR), use
+         -AllFeatures to include them; -CopyToSettings makes it the system preferred UI language and the
          default for new users.
       2. Region and format (culture), home location, system locale and keyboard are set for the running
          account (SYSTEM) and copied to the welcome screen and to new users.
@@ -24,7 +25,8 @@ param(
     [string]$Culture     = 'de-AT',          # regional format and system locale
     [int]   $GeoId       = 14,               # home location: 14 = Austria (Table of Geographical Locations)
     [string]$InputMethod = '0C07:00000407',  # German (Austria) locale with German keyboard layout
-    [switch]$InstallOnly                     # only install the language, keep all device defaults
+    [switch]$InstallOnly,                    # only install the language, keep all device defaults
+    [switch]$AllFeatures                     # also install optional features (speech, handwriting, OCR) - takes longer
 )
 
 $logFolder = Join-Path $env:ProgramData 'Smart'
@@ -37,7 +39,7 @@ try {
             "Language $Language is already installed."
         } else {
             "Installing $Language from Windows Update (install only) ..."
-            Install-Language -Language $Language -ErrorAction Stop | Out-String
+            Install-Language -Language $Language -ExcludeFeatures:(-not $AllFeatures) -ErrorAction Stop | Out-String
         }
         Stop-Transcript | Out-Null
         exit 0
@@ -46,7 +48,7 @@ try {
         "Language $Language is already installed."
     } else {
         "Installing $Language from Windows Update ..."
-        Install-Language -Language $Language -CopyToSettings -ErrorAction Stop | Out-String
+        Install-Language -Language $Language -CopyToSettings -ExcludeFeatures:(-not $AllFeatures) -ErrorAction Stop | Out-String
     }
     Set-SystemPreferredUILanguage -Language $Language -ErrorAction Stop
 

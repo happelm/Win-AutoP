@@ -24,7 +24,7 @@ title: 'Day 1 notes – Prepare, register, deploy'
 - Pod: DC1 (smart.etc), SCCM, SRV1, CL1 (domain joined ConfigMgr client, not hybrid, not in Intune), CL3 and CL4 in OOBE, CL5 and CL6 in OOBE with an English (US) image.
 - No checkpoints: every device runs a fresh OOBE once. A second deployment goes through Autopilot Reset or an Intune wipe – as in production.
 - Cloned VMs (CL1, CL2) get a new BIOS serial number and BIOS GUID first. Lab observation: a cloned VM that was registered in another tenant picked up that tenant's profile in OOBE. A device registered in another tenant can't be imported (error 808).
-- Autopilot VMs need at least 2 vCPUs and 4 GB RAM.
+- Learn asks for at least 2 vCPUs and 4 GB RAM for Autopilot VMs. The pod VMs run with 4 vCPUs and 3 GB (lab-tested); CL5 gets 6 GB for the language pack in Lab 4.2.
 - What a VM can't show: self-deploying mode, pre-provisioning and device association need a physical device with TPM 2.0 (VMs fail with `0x800705B4`, Hyper-V vTPM included) – trainer demos on Day 2.
 
 Sources: Learn – [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues) · [Windows Autopilot requirements](https://learn.microsoft.com/autopilot/requirements) · [Windows Autopilot self-deploying mode](https://learn.microsoft.com/autopilot/self-deploying) · [Device association FAQ](https://learn.microsoft.com/autopilot/device-preparation/device-association/faq)

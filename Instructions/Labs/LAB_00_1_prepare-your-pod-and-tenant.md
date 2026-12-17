@@ -68,11 +68,11 @@ lab:
     Get-VM | Select-Object Name, State, ProcessorCount, @{n='MemoryGB';e={$_.MemoryStartup/1GB}}, Generation
     ```
 
-13. CL3 to CL6 are fresh Windows 11 VMs in OOBE; CL5 and CL6 run English (US). All four get a fresh BIOS serial number with every installation of the course machine – they need no new identity. Turn them off if they are running (**Turn off** is fine – they are in OOBE) and give each at least 2 virtual processors and 4 GB RAM:
+13. CL3 to CL6 are fresh Windows 11 VMs in OOBE; CL5 and CL6 run English (US). All four get a fresh BIOS serial number with every installation of the course machine – they need no new identity. The pod VMs come with 4 virtual processors and 3 GB RAM – enough for every lab except the language pack in Lab 4.2. Turn CL5 off if it is running (**Turn off** is fine – it is in OOBE) and give it 6 GB RAM:
 
     ```powershell
-    Set-VMProcessor -VMName CL3, CL4, CL5, CL6 -Count 2
-    Set-VMMemory -VMName CL3, CL4, CL5, CL6 -StartupBytes 4GB
+    Set-VMMemory -VMName CL5 -StartupBytes 6GB
+    Get-VM CL3, CL4, CL5, CL6 | Select-Object Name, State, ProcessorCount, @{n='MemoryGB';e={$_.MemoryStartup/1GB}}
     ```
 
 14. CL1 and CL2 are domain-joined clones from the course image. Give them a new BIOS serial number and BIOS GUID before CL1's hash goes to Autopilot in Lab 3.2. In each VM, sign in and **Shut down** Windows (not *Turn off*). Then run the script once per VM and check that it reports `ReturnValue: 0` and a new serial number:
@@ -94,9 +94,9 @@ lab:
 - [ ] MDM user scope is **All**
 - [ ] Custom branding shows a banner logo and the sign-in page text
 - [ ] CL1 and CL2 report a new BIOS serial number
-- [ ] CL3 to CL6 have 2 vCPUs and 4 GB RAM and are turned off in OOBE
+- [ ] CL5 has 6 GB RAM; CL3 to CL6 are turned off in OOBE
 
-**Note:** Autopilot VMs need at least 2 virtual processors and 4 GB RAM (Learn: Windows Autopilot device guidelines). With less, OOBE can hang or time out during the enrollment status page.
+**Note:** Learn asks for at least 2 virtual processors and 4 GB RAM for Autopilot VMs (Windows Autopilot device guidelines) – with less, OOBE can hang during the enrollment status page. In this pod 4 vCPUs and 3 GB work for all labs (lab test 2026-12). The language pack download and install in Lab 4.2 ran for about 35 minutes with 3 GB – that's why CL5 gets 6 GB.
 
 **Note:** The hardware hash includes the serial number, and Windows Autopilot matches a device by its hash. A new serial number and BIOS GUID make a cloned VM a device that no tenant has registered. A device that is still registered in another tenant can't be imported into yours (error 808, *ZtdDeviceAssignedToOtherTenant*) – only the other tenant, or Microsoft Support with proof of ownership, can remove that registration.
 
