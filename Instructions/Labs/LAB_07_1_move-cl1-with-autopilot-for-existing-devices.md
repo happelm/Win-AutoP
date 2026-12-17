@@ -17,7 +17,25 @@ lab:
 
 ## Export the profile as JSON
 
-1. Intune admin center → Windows Autopilot → **Deployment profiles** → Create profile → Windows PC. Name `Autopilot Existing UD`, same settings as `Autopilot Finance UD` (Lab 4.1), but name template {% raw %}`EXS-%RAND:5%`{% endraw %}. **Don't assign it** – CL1 gets it through the JSON file.
+1. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Existing UD`:
+
+   | Setting | Value |
+   |---|---|
+   | Convert all targeted devices to Autopilot | No |
+   | Deployment mode | User-Driven |
+   | Join to Microsoft Entra ID as | Microsoft Entra joined |
+   | Microsoft Software License Terms | Hide |
+   | Privacy settings | Hide |
+   | Hide change account options | Hide |
+   | User account type | Standard |
+   | Allow pre-provisioned deployment | No |
+   | Language (Region) | Operating system default |
+   | Automatically configure keyboard | Yes |
+   | Apply device name template | Yes |
+   | Enter a name | {% raw %}`EXS-%RAND:5%`{% endraw %} |
+
+   **Don't assign it** – CL1 gets it through the JSON file.
+
 2. On SCCM, in an elevated PowerShell, install the modules (NuGet and the gallery may ask for confirmation):
 
    ```powershell
