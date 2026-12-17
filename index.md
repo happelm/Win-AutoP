@@ -48,6 +48,15 @@ Pre-provisioning, self-deploying mode and device association need a physical dev
 | [Self-deploying mode](Instructions/Demos/self-deploying-mode.html) | userless kiosk or shared device |
 | [Device association](Instructions/Demos/device-association.html) | device preparation with a TPM-backed tenant marker |
 
+### Day notes
+
+Summary of each day with sources – the slide content in reading form.
+
+| Day | Notes |
+|---|---|
+| 1 | [Prepare, register, deploy](Instructions/Notes/DAY_01_notes.html) |
+| 2 | [Migrate, customize, operate](Instructions/Notes/DAY_02_notes.html) |
+
 ### Appendix
 
 [Links and sources](Instructions/Appendix.html)

@@ -1,0 +1,181 @@
+---
+title: 'Day 2 notes – Migrate, customize, operate'
+---
+
+# Day 2 notes – Migrate, customize, operate
+
+> Summary of what was covered on Day 2, with sources – not a transcript. Recommendations marked "trainer recommendation" are field experience, not Microsoft documentation. Links marked "community" point to non-Microsoft sources.
+
+## Key takeaways
+
+- Device preparation doesn't register the hash: after a reset nothing ties the hardware to your tenant – unless device association is used.
+- Self-deploying and pre-provisioning need physical TPM 2.0 and are one-time – delete the device record before a redeploy.
+- Autopilot for existing devices reinstalls a ConfigMgr client into Autopilot. The JSON makes one deployment possible but doesn't register the device.
+- Hybrid join through Autopilot works with the Intune Connector for AD, a domain join profile and line of sight to a DC – possible, not recommended.
+- Community tools (AutopilotBranding, companions) fill real gaps. Read the code, pin the version, treat them like your own code.
+- Autopilot Reset keeps Entra join and Intune enrollment. Hybrid joined devices need a wipe.
+- Troubleshoot in phase order: registration → profile → join → enrollment → ESP. The diagnostics page and the MDM diagnostics CAB cover most cases.
+- Deregister in the documented order before a device leaves the organization.
+
+## Morning check
+
+- Expected Autopilot registrations: CL3 (`Finance`), CL5 (`Austria`), CL1 (`Existing`, no profile) – and none for CL4.
+- CL4 has no registration because device preparation doesn't import a hash. It was let in by its corporate identifier, the policy came with User2.
+
+Sources: Learn – [Compare Windows Autopilot device preparation and Windows Autopilot](https://learn.microsoft.com/autopilot/device-preparation/compare)
+
+## 6. Userless and pre-provisioned
+
+### Self-deploying mode
+
+- No user: the TPM authenticates the device, Entra join only, only device-targeted configuration and compliance apply.
+- Needs TPM 2.0 with device attestation and the vendors' attestation URLs. VMs fail with `0x800705B4`, Hyper-V vTPM included.
+- One-time: before a redeploy delete the device record, or it fails with `0x80180014`.
+- Fits kiosk and digital signage (kiosk profile), shared PCs (Temporary Access Pass for the first sign-in), Teams Rooms on Windows.
+
+### Pre-provisioning
+
+1. **Technician flow** – Windows key five times in OOBE, TPM attestation, Entra join, enrollment, device ESP. Device-context Win32 and LOB apps install here; the device is renamed here (Entra join).
+2. **Reseal** – the device shuts down, ready to ship.
+3. **User flow** – user signs in, account setup, desktop.
+
+- Needs a physical device with TPM 2.0, network, an ESP targeted to the device, and **Allow pre-provisioned deployment** = Yes (otherwise `0x80180005`).
+- Known issues 2026: hybrid join technician flow – policies that need a DC to resolve conflicts fail; the report can show *Failure* with 0–1 s duration after a successful run.
+
+Sources: Learn – [Windows Autopilot self-deploying mode](https://learn.microsoft.com/autopilot/self-deploying) · [Windows Autopilot for pre-provisioned deployment](https://learn.microsoft.com/autopilot/pre-provision) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · Demos: [Pre-provisioning](../Demos/pre-provisioning.html), [Self-deploying mode](../Demos/self-deploying-mode.html), [Device association](../Demos/device-association.html)
+
+## 7. Existing devices and hybrid join
+
+### Autopilot for existing devices
+
+| Step | What happens |
+|---|---|
+| Profile | User-driven profile in Intune (in the lab `Autopilot-Existing UD`, not assigned) |
+| Export | `Get-AutopilotProfile` piped to `ConvertTo-AutopilotConfigurationJSON` (module WindowsAutopilotIntune), saved as ANSI/ASCII |
+| Package | ConfigMgr package with the JSON, no program |
+| Task sequence | **Windows Autopilot for existing devices** template: WinPE, format, apply Windows 11, copy the JSON offline |
+| Sysprep | `sysprep /oobe /reboot` instead of *Prepare Windows for Capture* – `/generalize` deletes the JSON |
+| OOBE | Reads the JSON, Entra join, Intune, ESP, desktop |
+
+- User-driven Entra join and hybrid join only – no self-deploying, no pre-provisioning.
+- A registered device with an assigned profile uses that profile instead of the JSON.
+- The JSON doesn't register the device – register it before or after, or the next reset is a plain OOBE.
+- No updates, no apps, no BitLocker in the task sequence – Intune does that after OOBE.
+- With personal enrollment blocked, add a corporate identifier for each device.
+- User data: OneDrive known folders before the wipe. Settings: Windows Backup for Organizations restores them in OOBE (Entra join, user-driven only).
+- Lab 7.1: the pod ConfigMgr has no Windows 11 image – the sysprepped VHDX on the lab host is captured with `New-WindowsImage` and copied into SCCM with `Copy-VMFile`.
+
+### Hybrid join with Autopilot
+
+1. **Intune Connector for AD** on a domain-joined server – current builds run as a low-privileged managed service account (`msaODJ…`); the OUs go into the connector configuration.
+2. **Domain join profile** – OU and name prefix (no name template).
+3. **Autopilot profile** – user-driven, Entra hybrid joined.
+4. **DC line of sight** during deployment, or VPN with **Skip AD connectivity check**.
+5. **Device sync** – Entra Connect or Cloud Sync brings the computer object to Entra; only then is the hybrid join complete.
+
+- Flow: Entra join and enrollment → Intune asks the connector for an offline domain join blob → the connector creates the computer object → the blob goes back to the device → restart → domain sign-in.
+- Expect two Entra device objects for one device, no Autopilot Reset (wipe, allow up to 24 hours before redeploying), no ConfigMgr client during hybrid user-driven provisioning.
+- Connector events: Event Viewer → Applications and Services Logs → Microsoft → Intune → ODJConnectorService.
+
+Sources: Learn – [Windows Autopilot deployment for existing devices](https://learn.microsoft.com/autopilot/existing-devices) · [Enable backup and restore for Windows devices](https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore) · [Deploy Microsoft Entra hybrid joined devices with Intune and Windows Autopilot](https://learn.microsoft.com/autopilot/windows-autopilot-hybrid) · [Create and assign a user-driven hybrid join Autopilot profile](https://learn.microsoft.com/autopilot/tutorial/user-driven/hybrid-azure-ad-join-autopilot-profile) · [Configure device sync with Microsoft Entra Cloud Sync](https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/device-sync) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues)
+
+## 8. Community customizations
+
+### House rules (trainer recommendation)
+
+- Mark community tools as community – not supported by Microsoft.
+- Read the code and the configuration before it runs as SYSTEM in OOBE.
+- Pin a version, test it in a lab ring, know the maintainer. Prefer tools that use documented APIs.
+
+### AutopilotBranding
+
+- Community project by Michael Niehaus (MIT license). Since 4.0 a PowerShell module with a JSON project (`AutopilotBranding.json`), a builder UI (`ShowBuilder.cmd`), a headless builder (`makeapp.cmd`) and a web builder.
+- About 40 tasks (`*-AB*` cmdlets): wallpaper, lock screen, time zone, Start alignment, Widgets, search box, provisioned app removal, OEM info, registered owner, first sign-in animation, optional WinGet packages.
+- Deploy as Win32 app in system context, blocking app in the ESP. The script makes no changes once OOBE is complete, unless started with `-Force`. Log: `%ProgramData%\Microsoft\AutopilotBranding`.
+- Watch outs: .NET 3.5 fails on Windows 11 24H2 with `0x80070020` (off by default); long update and download tasks can push the ESP past its timeout; review the app removal list.
+
+### Autopilot companion
+
+- Use: set group tag, assigned user and name before handover; helpdesk without full Intune admin rights; bulk work.
+- Options: Microsoft's Windows Autopilot Companion (2019) is outdated; Autopilot Companion Power App (community, Mike Meier); the course companion in the Toolbox – a single page with delegated Graph and a barcode scanner.
+
+| Action | Microsoft Graph |
+|---|---|
+| Find by serial | `GET windowsAutopilotDeviceIdentities` with `contains(serialNumber,'…')` |
+| Set group tag, display name, user | `POST …/{id}/updateDeviceProperties` |
+| Permission | `DeviceManagementServiceConfig.ReadWrite.All` (delegated) |
+
+- Field quirk: `$select` on `windowsAutopilotDeviceIdentities` returned HTTP 500 in our tenant; `$filter` with `contains` works.
+
+Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/mtniehaus/AutopilotBranding) · Learn – [updateDeviceProperties](https://learn.microsoft.com/graph/api/intune-enrollment-windowsautopilotdeviceidentity-updatedeviceproperties?view=graph-rest-1.0) · [windowsAutopilotDeviceIdentity resource type](https://learn.microsoft.com/graph/api/resources/intune-enrollment-windowsautopilotdeviceidentity?view=graph-rest-1.0)
+
+## 9. Lifecycle
+
+### Autopilot Reset
+
+- Removes personal files, apps and settings and reapplies the original settings. Keeps Entra join, Intune enrollment, Wi-Fi, provisioning packages and SCEP certificates.
+- Entra joined devices only – hybrid joined devices need a wipe.
+- Needs Windows RE: `reagentc /enable` – otherwise `0x80070032`.
+- Required apps aren't tracked on the ESP after a reset – they install after sign-in.
+
+| | Local | Remote |
+|---|---|---|
+| Started by | Local administrator, Ctrl+Win+R on the lock screen | Intune admin |
+| Needs | Device restriction **Autopilot Reset** allowed | Intune Service Administrator |
+| Primary user | Not updated | Removed, the next user becomes primary user |
+| Use | Classroom, shared devices | Repurposing for a new user |
+
+### Owner change and reuse
+
+- Since 2309 a new primary user can't self-serve the BitLocker recovery key of a reused Autopilot device – a remote Autopilot Reset or changing the primary user first keeps self-service working.
+- Motherboard swap: no re-enrollment; register the new board for future resets.
+- Self-deploying and pre-provisioned devices: delete the device record before redeploying.
+- Leaving the organization: deregister, remove device association on the device.
+
+Sources: Learn – [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
+
+## 10. Troubleshooting
+
+### Phase order
+
+1. **Registration** – is the device in the Autopilot service of this tenant?
+2. **Profile** – assigned, downloaded, which settings arrived?
+3. **Join** – Entra or hybrid join done?
+4. **Enrollment** – enrolled in Intune, right restrictions?
+5. **ESP** – which app or policy blocks or times out?
+
+### Evidence
+
+| Source | What you get |
+|---|---|
+| Diagnostics page (**Ctrl+Shift+D**) | Windows 11, user-driven: network, settings, enrollment status, log export |
+| `mdmdiagnosticstool.exe -area Autopilot -cab <file>` | CAB with event logs and registry; physical devices add `TPM` |
+| Intune collected diagnostics | Automatic on Autopilot failure, kept 28 days |
+| Event logs | ModernDeployment-Diagnostics-Provider/Autopilot, DeviceManagement-Enterprise-Diagnostics-Provider/Admin, Provisioning-Diagnostics-Provider/Admin, User Device Registration/Admin |
+| Registry | `HKLM\SOFTWARE\Microsoft\Provisioning\Diagnostics\Autopilot` (profile) |
+
+- `Get-AutopilotDiagnostics` (community script, PowerShell Gallery) reads a CAB on any device.
+
+### Error codes and symptoms
+
+| Code or symptom | Meaning |
+|---|---|
+| `0x800705B4` | Timeout – self-deploying on a VM or without TPM 2.0; ESP timeout |
+| `0x801c03ea` | TPM attestation failed |
+| `0x80180014` | Redeploy of a self-deploying or pre-provisioned device – delete the record |
+| `0x80180005` | Pre-provisioning not allowed in the profile |
+| `0x80070032` | Autopilot Reset without Windows RE |
+| Import error 806/808 | Device already registered in this or another tenant |
+| Language and keyboard pages appear although hidden | No network at OOBE start, or Wi-Fi |
+| OOBE shows another organization's profile | Serial registered in another tenant (cloned VM, lab observation) |
+| CSV import fails | File edited in Excel |
+| VM hangs at *Preparing your device for mobile management* | Less than 2 vCPUs or 4 GB RAM |
+
+### Leave no trace
+
+1. Delete the Intune device records.
+2. Windows Autopilot devices: **Unassign user** where offered, then delete the registrations, **Sync**.
+3. Don't delete Entra joined device objects by hand after a deregistration. Hybrid objects leave Entra once the AD computer is deleted and synced.
+4. Delete corporate identifiers, AD computer objects and old ConfigMgr records.
+
+Sources: Learn – [Windows Autopilot troubleshooting FAQ](https://learn.microsoft.com/autopilot/troubleshooting-faq) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues) · [Troubleshoot the Enrollment Status Page](https://learn.microsoft.com/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp) · [Collect diagnostics from a Windows device](https://learn.microsoft.com/intune/device-management/actions/collect-diagnostics) · [Collect MDM logs](https://learn.microsoft.com/windows/client-management/mdm-collect-logs) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
