@@ -174,7 +174,7 @@ lab:
     With `-InstallOnly` the script runs `Install-Language` without `-CopyToSettings` and exits with 0: German stays the device default.
 
 17. On CL5, as User2: open **Company Portal** (**Unternehmensportal**) → **Apps** → `French language pack` → **Install**. Wait until it shows **Installed** – about 30 minutes in the pod.
-18. Settings → **Time & language** → **Language & region**: French is listed. Select it under **Windows display language**, sign out and sign in again. Switch back to German the same way.
+18. Settings (**Einstellungen**) → **Time & language** (**Zeit und Sprache**) → **Language & region** (**Sprache und Region**): French is listed. Select **Français (France)** under **Windows display language** (**Windows-Anzeigesprache**), then sign out and sign in again – installing alone doesn't switch. Switch back to German the same way.
 
     > **Why available:** Only users who ask for French get it – after the desktop, without slowing down the ESP.
 
