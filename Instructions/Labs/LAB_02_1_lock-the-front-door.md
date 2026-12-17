@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 20 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Make sure only devices your organization knows can enroll: block personally owned Windows devices, check who may join devices to Entra ID, and predict which enrollment paths stay open.
 
 **Why:** Autopilot registration marks a device as corporate. Blocking personal enrollment turns that into a real gate – and it's the reason why device preparation in Lab 5.1 needs corporate identifiers.

@@ -7,11 +7,9 @@ lab:
 
 # Lab 5.1 – Deploy CL4 with device preparation
 
-**Estimated time:** 55 minutes
+**Estimated time:** 45 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
-**Goal:** Deploy CL4 with Windows Autopilot device preparation – no hash, no deployment profile, no ESP – let the Company Portal show the remaining setup on the desktop, and compare what the user sees with Lab 4.1.
+**Goal:** Deploy CL4 with Windows Autopilot device preparation – no hash, no deployment profile, no ESP – let the Company Portal show the remaining setup on the desktop.
 
 **Why:** Device preparation is Microsoft's newer path: the policy is targeted at the **user**, the device lands in a group during the deployment, and the report shows each app and script in near real time. Its price: OOBE isn't customized unless the device is associated with the tenant.
 
@@ -99,8 +97,8 @@ lab:
 ## Deploy CL4
 
 14. Hyper-V Manager: start CL4 (still off in OOBE) and connect.
-15. Walk through OOBE and write down every page you see, for example region, keyboard, network, license terms, *Let's name your device*, *How would you like to set up this device?*, sign-in, privacy. Name the device `CL4` and choose **work or school** where asked.
-16. Sign in as User2. After the sign-in, device preparation shows its own progress page with a percentage. Note what it lists.
+15. Walk through OOBE – you see region, keyboard, network, license terms, *Let's name your device*, *How would you like to set up this device?*, sign-in, privacy. Name the device `CL4` and choose **work or school** where asked.
+16. Sign in as User2. After the sign-in, device preparation shows its own progress page with a percentage.
 17. On the desktop, the **Company Portal** opens by itself with the **Desktop onboarding** page: required apps with their status (Microsoft To Do installs now) and the compliance state. Keep working – the page doesn't block you. Wait for **You're all set!**
 18. In PowerShell:
 
@@ -113,20 +111,6 @@ lab:
 19. Intune admin center → Devices → Monitor → **Windows Autopilot device preparation deployments**: open the CL4 deployment and look at each app and script with its status and duration. Under **Device** → **Status details** you see whether the Desktop onboarding page was shown.
 20. Entra admin center → Groups → `DP-Devices` → Members: CL4 was added during the deployment. Corporate device identifiers: CL4 now shows **Enrolled**.
 
-## Compare
-
-21. Fill in the table with what you saw today:
-
-    | | Lab 4.1 – classic, CL3 | Lab 5.1 – device preparation, CL4 |
-    |---|---|---|
-    | What registers the device | | |
-    | Who is targeted – device or user | | |
-    | OOBE pages the user saw | | |
-    | Device name | | |
-    | Where you see per-app progress | | |
-    | What the user sees after the desktop appears | | |
-    | What happens on reset | | |
-
 ### Checkpoint
 
 - [ ] CL4 is Entra joined, User2 is the primary user
@@ -134,7 +118,6 @@ lab:
 - [ ] `DevicePrep.txt` exists and Company Portal is installed
 - [ ] The Company Portal opened by itself and showed **You're all set!** after To Do was installed
 - [ ] The deployment report lists the app and the script as succeeded
-- [ ] You can name two things device preparation does better than classic Autopilot and two it can't do (yet)
 
 **Note:** The *personal or work* page, the naming page and the other OOBE pages only go away with device association – physical Windows 11 devices with TPM 2.0 only, trainer demo.
 

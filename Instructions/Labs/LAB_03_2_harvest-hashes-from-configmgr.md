@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 30 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Get the hardware hash of CL1 without touching the device – from the ConfigMgr hardware inventory – and import it into Autopilot with group tag `Existing`.
 
 **Why:** This is how an existing fleet gets into Autopilot at scale, and the bridge from SCMI: every ConfigMgr client already reports its hash. Registered devices come back through Autopilot after their next reset.

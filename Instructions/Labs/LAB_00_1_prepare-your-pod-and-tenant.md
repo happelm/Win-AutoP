@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 40 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Sync User1 and User2 to your tenant, open MDM enrollment for them, brand the sign-in page, size CL3 to CL6 for Autopilot and give the cloned CL1 and CL2 a hardware identity that no Autopilot tenant knows yet.
 
 **Why:** CL1 and CL2 are cloned from the course image. A clone can carry a serial number that was registered in another tenant in an earlier course – OOBE then picks up that tenant's profile, and you troubleshoot a problem that isn't yours.

@@ -4,7 +4,7 @@
 
 Lab instructions for the two-day Windows Autopilot workshop. It follows SCMI as the next step, but stands on its own.
 
-> **Draft:** The course is being rebuilt. All labs are drafts and haven't been run yet.
+> **Draft:** The course is being rebuilt. Day 1 labs are tested; Day 2 labs are drafts and haven't been run yet.
 
 ### Day 1 – Prepare, register, deploy
 
@@ -12,13 +12,13 @@ By the end of Day 1 your users are synced, CL3 is a registered Autopilot device 
 
 | Lab | Title | Time |
 |---|---|---|
-| 0.1 | [Prepare your pod and tenant](Instructions/Labs/LAB_00_1_prepare-your-pod-and-tenant.md) (draft) | 40 min |
-| 2.1 | [Lock the front door](Instructions/Labs/LAB_02_1_lock-the-front-door.md) (draft) | 20 min |
-| 3.1 | [Register CL3 from OOBE](Instructions/Labs/LAB_03_1_register-cl3-from-oobe.md) (draft) | 30 min |
-| 3.2 | [Harvest hashes from ConfigMgr](Instructions/Labs/LAB_03_2_harvest-hashes-from-configmgr.md) (draft) | 30 min |
-| 4.1 | [Deploy CL3 user-driven](Instructions/Labs/LAB_04_1_deploy-cl3-user-driven.md) (draft) | 60 min |
-| 4.2 | [Deploy CL5 for Austria](Instructions/Labs/LAB_04_2_deploy-cl5-for-austria.md) (draft) | 50 min |
-| 5.1 | [Deploy CL4 with device preparation](Instructions/Labs/LAB_05_1_deploy-cl4-with-device-preparation.md) (draft) | 50 min |
+| 0.1 | [Prepare your pod and tenant](Instructions/Labs/LAB_00_1_prepare-your-pod-and-tenant.md) | 40 min |
+| 2.1 | [Lock the front door](Instructions/Labs/LAB_02_1_lock-the-front-door.md) | 20 min |
+| 3.1 | [Register CL3 from OOBE](Instructions/Labs/LAB_03_1_register-cl3-from-oobe.md) | 30 min |
+| 3.2 | [Harvest hashes from ConfigMgr](Instructions/Labs/LAB_03_2_harvest-hashes-from-configmgr.md) | 30 min |
+| 4.1 | [Deploy CL3 user-driven](Instructions/Labs/LAB_04_1_deploy-cl3-user-driven.md) | 60 min |
+| 4.2 | [Deploy CL5 for Austria](Instructions/Labs/LAB_04_2_deploy-cl5-for-austria.md) | 50 min |
+| 5.1 | [Deploy CL4 with device preparation](Instructions/Labs/LAB_05_1_deploy-cl4-with-device-preparation.md) | 45 min |
 
 ### Day 2 – Migrate, customize, operate
 

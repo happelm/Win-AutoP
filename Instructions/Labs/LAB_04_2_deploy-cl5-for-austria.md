@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 50 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Deploy CL5 – an English (US) image, like most OEM images – for a user in Austria: German display language, Austrian region and format, German keyboard, all installed by a blocking Win32 app in the enrollment status page before the user signs in.
 
 **Why:** OEM and reseller images usually come in one language. The **Language (Region)** setting of a deployment profile can only pick a language that is already in the image – it never installs one. Corporations therefore ship one image and add the local language during the ESP, per region group tag. This lab builds that chain for one country.

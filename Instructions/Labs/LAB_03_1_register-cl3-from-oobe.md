@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 30 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Upload the hardware hash of CL3 straight from OOBE, with group tag `Finance`, and build a dynamic device group that catches every Finance device.
 
 **Why:** The group tag is the handle that sorts registered devices into groups – and so into deployment profiles. The OEM or reseller can set it on import, you can change it later.

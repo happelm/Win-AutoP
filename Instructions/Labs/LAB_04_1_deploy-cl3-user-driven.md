@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 60 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Deploy CL3 as Entra joined device with a deployment profile, a naming template and an enrollment status page that blocks until the Company Portal is installed.
 
 **Why:** This is classic Autopilot end to end: registration (Lab 3.1) → group → profile → ESP → user. Every later lab changes one piece of this chain.
