@@ -22,7 +22,7 @@ lab:
 
    | Device | How it goes back to OOBE |
    |---|---|
-   | CL3, CL4, CL5 | Intune admin center → Devices → Windows → the device → **Wipe**. Leave **Retain enrollment state and user account** cleared. The VM restarts into OOBE after 15 to 30 minutes. |
+   | CL3, CL4, CL5 | Intune admin center → Devices → Windows → the device → **Wipe** → **Reset device and remove all data**. The VM restarts into OOBE after 15 to 30 minutes. |
    | CL6 (if you skipped Lab 7.2) | Fresh in OOBE – register it from OOBE with the group tag on the card first (Lab 3.1). |
 
    Start the wipe right after the breaker is done – it is the longest wait of the round.
