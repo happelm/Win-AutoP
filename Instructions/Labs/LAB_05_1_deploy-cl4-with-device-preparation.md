@@ -34,7 +34,7 @@ lab:
 
 ## Prepare the apps and one script
 
-3. Apps → Windows → **Company Portal** (from Lab 4.1, install behavior **System**) → Properties: check that the version is **11.2.2099.0** or later. Assignments → Edit → add **Required** → `DP-Devices`.
+3. Apps → Windows → **Company Portal** (from Lab 4.1, install behavior **System**) → Properties → Assignments → Edit → add **Required** → `DP-Devices`.
 4. Apps → Windows → **Create** → **Microsoft Store app (new)** → search `Microsoft To Do` → select it:
 
    | Setting | Value |
