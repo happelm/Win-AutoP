@@ -50,7 +50,7 @@ Sources: Learn – [Windows Autopilot self-deploying mode](https://learn.microso
 
 | Step | What happens |
 |---|---|
-| Profile | User-driven profile in Intune (in the lab `Autopilot-Existing UD`, not assigned) |
+| Profile | User-driven profile in Intune (in the lab `Autopilot Existing UD`, not assigned) |
 | Export | `Get-AutopilotProfile` piped to `ConvertTo-AutopilotConfigurationJSON` (module WindowsAutopilotIntune), saved as ANSI/ASCII |
 | Package | ConfigMgr package with the JSON, no program |
 | Task sequence | **Windows Autopilot for existing devices** template: WinPE, format, apply Windows 11, copy the JSON offline |

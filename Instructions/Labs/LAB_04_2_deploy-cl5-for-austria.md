@@ -34,7 +34,7 @@ lab:
    (device.devicePhysicalIds -any (_ -eq "[OrderID]:Austria"))
    ```
 
-3. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot-Austria UD`. Use the same settings as `Autopilot-Finance UD` in Lab 4.1, with these differences:
+3. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Austria UD`. Use the same settings as `Autopilot Finance UD` in Lab 4.1, with these differences:
 
    | Setting | Value |
    |---|---|
@@ -109,7 +109,7 @@ lab:
 
    Assignments → include `Autopilot-Austria`. Create.
 
-10. Windows Autopilot → **Devices**: wait until CL5 shows group tag `Austria` and profile status **Assigned** (`Autopilot-Austria UD`).
+10. Windows Autopilot → **Devices**: wait until CL5 shows group tag `Austria` and profile status **Assigned** (`Autopilot Austria UD`).
 
 ## Deploy CL5
 

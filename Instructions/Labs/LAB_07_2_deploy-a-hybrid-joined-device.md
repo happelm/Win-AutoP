@@ -58,7 +58,7 @@ lab:
    (device.devicePhysicalIds -any (_ -eq "[OrderID]:Hybrid"))
    ```
 
-10. Intune admin center → Windows Autopilot → Deployment profiles → Create profile → Windows PC. Name `Autopilot-Hybrid UD`:
+10. Intune admin center → Windows Autopilot → Deployment profiles → Create profile → Windows PC. Name `Autopilot Hybrid UD`:
 
     | Setting | Value |
     |---|---|

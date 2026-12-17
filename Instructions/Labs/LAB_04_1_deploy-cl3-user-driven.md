@@ -17,7 +17,7 @@ lab:
 
 ## Create the deployment profile
 
-1. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot-Finance UD`.
+1. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Finance UD`.
 
    | Setting | Value |
    |---|---|
@@ -66,7 +66,7 @@ lab:
 
 > **Why a device group for the ESP:** During the device phase no user is signed in yet. An ESP assigned to the device group is known from the first second; a user-targeted ESP only arrives with the user – and its blocking apps are ignored during the device ESP (Learn: Windows Autopilot known issues).
 
-5. Back in Windows Autopilot → **Devices**, wait until CL3 shows profile status **Assigned**. Open CL3 and check **Assigned profile** = `Autopilot-Finance UD`.
+5. Back in Windows Autopilot → **Devices**, wait until CL3 shows profile status **Assigned**. Open CL3 and check **Assigned profile** = `Autopilot Finance UD`.
 
 ## Deploy CL3
 
@@ -105,13 +105,15 @@ lab:
 - [ ] `hostname` returns `FIN-` plus five random characters
 - [ ] `dsregcmd /status`: `AzureAdJoined : YES`, `DomainJoined : NO`
 - [ ] The Company Portal was installed before the desktop appeared
-- [ ] The Autopilot registry key shows your tenant domain and the profile `Autopilot-Finance UD`
+- [ ] The Autopilot registry key shows your tenant domain and the profile `Autopilot Finance UD`
 - [ ] You can name the three ESP phases and what each one tracks
 
 **Note:** New ESP profiles set **Install Windows quality updates** to Yes by default. It can add restarts and much time – fine in production, too slow for the lab (Learn: Windows Autopilot What's new).
 
 **Note:** The classic naming template allows at most 15 characters. {% raw %}`%SERIAL%`{% endraw %} is cut to fit, and Hyper-V serial numbers are long – that's why the lab uses {% raw %}`%RAND:5%`{% endraw %}. Device preparation allows names up to 63 characters (Lab 5.1).
 
+**Note:** The name of a deployment profile doesn't accept a hyphen (lab test) – that's why the profiles are called `Autopilot Finance UD` and so on, while the Entra groups keep `Autopilot-Finance`.
+
 **Note:** If CL3 runs a normal OOBE instead of the Autopilot pages, the profile wasn't **Assigned** when OOBE started. Don't sign in. Wait until the profile is **Assigned**, then press **Shift+F10** and run `shutdown /r /t 0` – OOBE starts over and downloads the profile again. If CL3 already reached the desktop without Autopilot, ask the trainer: the device has to be wiped from Intune (Lab 9.1 shows how), not rolled back.
 
-<!-- Sources: Learn – User-driven Microsoft Entra join tutorial (profile settings), Set up the Enrollment Status Page (settings, phases, diagnostics), Windows Autopilot known issues (user-targeted ESP blocking apps ignored during device ESP), What's new (quality updates default). Profile table pattern from MDDMI Lab 3.4 (tested). Autopilot troubleshooting FAQ (event log path, diagnostics page conditions). Registry key Provisioning\Diagnostics\Autopilot + CloudAssignedTenantDomain = community (Michael Niehaus, Get-AutopilotDiagnostics). VERIFY: exact ESP setting labels; profile name value in that key. -->
+<!-- Sources: Learn – User-driven Microsoft Entra join tutorial (profile settings), Set up the Enrollment Status Page (settings, phases, diagnostics), Windows Autopilot known issues (user-targeted ESP blocking apps ignored during device ESP), What's new (quality updates default). Profile table pattern from MDDMI Lab 3.4 (tested). Autopilot troubleshooting FAQ (event log path, diagnostics page conditions). Registry key Provisioning\Diagnostics\Autopilot + CloudAssignedTenantDomain = community (Michael Niehaus, Get-AutopilotDiagnostics). Lab test 2026-12-17 (Michael): hyphen not accepted in the deployment profile name. VERIFY: exact ESP setting labels; profile name value in that key. -->

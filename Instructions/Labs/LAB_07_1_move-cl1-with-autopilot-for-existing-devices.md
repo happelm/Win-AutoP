@@ -17,7 +17,7 @@ lab:
 
 ## Export the profile as JSON
 
-1. Intune admin center → Windows Autopilot → **Deployment profiles** → Create profile → Windows PC. Name `Autopilot-Existing UD`, same settings as `Autopilot-Finance UD` (Lab 4.1), but name template {% raw %}`EXS-%RAND:5%`{% endraw %}. **Don't assign it** – CL1 gets it through the JSON file.
+1. Intune admin center → Windows Autopilot → **Deployment profiles** → Create profile → Windows PC. Name `Autopilot Existing UD`, same settings as `Autopilot Finance UD` (Lab 4.1), but name template {% raw %}`EXS-%RAND:5%`{% endraw %}. **Don't assign it** – CL1 gets it through the JSON file.
 2. On SCCM, in an elevated PowerShell, install the modules (NuGet and the gallery may ask for confirmation):
 
    ```powershell
@@ -31,7 +31,7 @@ lab:
    ```powershell
    Connect-MgGraph -Scopes 'DeviceManagementServiceConfig.ReadWrite.All', 'Device.ReadWrite.All', 'DeviceManagementManagedDevices.ReadWrite.All', 'Domain.ReadWrite.All', 'Group.ReadWrite.All', 'GroupMember.ReadWrite.All', 'User.Read' -NoWelcome
    New-Item -ItemType Directory -Path 'C:\Sources\Autopilot\Existing' -Force | Out-Null
-   Get-AutopilotProfile | Where-Object displayName -eq 'Autopilot-Existing UD' |
+   Get-AutopilotProfile | Where-Object displayName -eq 'Autopilot Existing UD' |
        ConvertTo-AutopilotConfigurationJSON |
        Set-Content -Encoding Ascii -Path 'C:\Sources\Autopilot\Existing\AutopilotConfigurationFile.json'
    ```
