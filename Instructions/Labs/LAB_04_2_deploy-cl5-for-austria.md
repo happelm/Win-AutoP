@@ -107,8 +107,6 @@ lab:
    | Enforce script signature check and run script silently | No |
    | Assignment | Required → `Autopilot-Austria` |
 
-   **Signature check No:** The detection script runs without signature verification, still in the background as SYSTEM – the user sees nothing. The label *… and run script silently* only belongs to **Yes** (Learn: *Select No (default) to run the script without signature verification*).
-
    **Why Sysnative:** The Intune Management Extension runs Win32 app commands as a 32-bit process. `Sysnative` starts the 64-bit PowerShell, which has the `LanguagePackManagement` module.
 
 8. Apps → Windows → **Company Portal** (from Lab 4.1) → Properties → Assignments → Edit → add **Required** → `Autopilot-Austria`.
