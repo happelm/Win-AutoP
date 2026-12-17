@@ -130,6 +130,28 @@ lab:
 
 15. Intune admin center → Apps → Windows → `German (Austria) language and region` → **Device install status**: CL5 shows **Installed**. Devices → Windows → `AT-xxxxx`: primary user User2.
 
+## Optional – Let users pick another language
+
+16. A user in Austria who wants French gets it from the Company Portal, not from IT. The same package installs a language only, without touching the device defaults. Intune admin center → Apps → Windows → **Create** → **Windows app (Win32)** → upload `Install-DeviceLanguage.intunewin` again:
+
+    | Setting | Value |
+    |---|---|
+    | Name | `French language pack` |
+    | Publisher | `Smart Inc.` |
+    | Install command | `%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\Install-DeviceLanguage.ps1 -Language fr-FR -InstallOnly` |
+    | Uninstall command | `cmd.exe /c exit 0` |
+    | Install behavior | System |
+    | Device restart behavior | No specific action |
+    | Detection rules | Custom detection script → `Detect-LanguagePack-fr-FR.ps1` from `C:\Win-AutoP\Win-AutoP-main\Labfiles\Language`, 32-bit = No |
+    | Assignment | **Available for enrolled devices** → **All users** |
+
+    With `-InstallOnly` the script runs `Install-Language` without `-CopyToSettings` and exits with 0: German stays the device default.
+
+17. On CL5, as User2: open **Company Portal** (**Unternehmensportal**) → **Apps** → `French language pack` → **Install**. Wait until it shows **Installed** – the download takes several minutes.
+18. Settings → **Time & language** → **Language & region**: French is listed. Select it under **Windows display language**, sign out and sign in again. Switch back to German the same way.
+
+    > **Why available and not required:** Required would install French on every device of the group and cost ESP time. An available app is installed only by the users who ask for it – after the desktop, without blocking the deployment.
+
 ### Checkpoint
 
 - [ ] CL5 is registered with group tag `Austria` and member of `Autopilot-Austria`
@@ -138,6 +160,7 @@ lab:
 - [ ] `Get-SystemPreferredUILanguage` returns `de-DE`, `Get-Culture` returns `de-AT`
 - [ ] The first sign-in of User2 shows a German desktop with the German keyboard
 - [ ] You can explain why the profile setting **Language (Region)** doesn't install German
+- [ ] Optional: User2 installed French from the Company Portal and switched the display language
 
 **Note:** The Learn page of the **LanguagePackManagement CSP** lists it for Windows Insider Preview only, and installing goes through an *Execute* node – there is no settings catalog setting you could add to an Autopilot profile. The PowerShell module `LanguagePackManagement` (Windows 11 and Windows Server 2022 or later) is the supported way for an app.
 
@@ -147,4 +170,4 @@ lab:
 
 **Note:** `Install-Language` needs Windows Update access. Behind a proxy or with Windows Update blocked during the ESP, the app times out – the 90-minute ESP limit and the log in `%ProgramData%\Smart` show you where.
 
-<!-- Sources: Learn – Install-Language (LanguagePackManagement, -CopyToSettings), Set-SystemPreferredUILanguage, Copy-UserInternationalSettingsToSystem (Windows 11, WelcomeScreen/NewUser, restart), LanguagePackManagement CSP (Insider only, StartInstallation execute), Language packs for Windows (LPRemove, BlockCleanupOfUnusedPreinstalledLangPacks), Windows Autopilot profile settings (Language (Region)), Prepare Win32 app content for upload (IntuneWinAppUtil -c -s -o -q), Win32 app management (return code 3010 soft reboot, 32-bit IME -> Sysnative), Table of Geographical Locations (GeoId 14 Austria). VERIFY: runtime of Install-Language in the ESP (download size, minutes); ESP soft reboot on 3010 during device setup; Set-WinUserLanguageList/Set-Culture as SYSTEM + Copy-UserInternationalSettingsToSystem yields de-AT for the first user; keyboard layout 0C07:00000407 shown as German (Austria) / German; Win32 app wizard labels (Create vs Add). -->
+<!-- Sources: Learn – Install-Language (LanguagePackManagement, -CopyToSettings), Set-SystemPreferredUILanguage, Copy-UserInternationalSettingsToSystem (Windows 11, WelcomeScreen/NewUser, restart), LanguagePackManagement CSP (Insider only, StartInstallation execute), Language packs for Windows (LPRemove, BlockCleanupOfUnusedPreinstalledLangPacks), Windows Autopilot profile settings (Language (Region)), Prepare Win32 app content for upload (IntuneWinAppUtil -c -s -o -q), Win32 app management (return code 3010 soft reboot, 32-bit IME -> Sysnative), Table of Geographical Locations (GeoId 14 Austria). VERIFY: optional part – whether fr-FR installed by SYSTEM without -CopyToSettings appears for User2 under Windows display language right away; Company Portal app name in German UI; runtime of Install-Language in the ESP (download size, minutes); ESP soft reboot on 3010 during device setup; Set-WinUserLanguageList/Set-Culture as SYSTEM + Copy-UserInternationalSettingsToSystem yields de-AT for the first user; keyboard layout 0C07:00000407 shown as German (Austria) / German; Win32 app wizard labels (Create vs Add). -->
