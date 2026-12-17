@@ -105,7 +105,7 @@ lab:
 ## Deploy CL4
 
 14. Hyper-V Manager: start CL4 (still off in OOBE) and connect.
-15. Walk through OOBE and write down every page you see, for example region, keyboard, network, license terms, *How would you like to set up this device?*, sign-in, privacy. Choose **work or school** where asked.
+15. Walk through OOBE and write down every page you see, for example region, keyboard, network, license terms, *Let's name your device*, *How would you like to set up this device?*, sign-in, privacy. Name the device `CL4` and choose **work or school** where asked.
 16. Sign in as User2. After the sign-in, device preparation shows its own progress page with a percentage. Note what it lists.
 17. On the desktop, the **Company Portal** opens by itself with the **Desktop onboarding** page: required apps with their status (Microsoft To Do installs now) and the compliance state. Keep working – the page doesn't block you. Wait for **You're all set!**
 18. In PowerShell:
@@ -142,7 +142,7 @@ lab:
 - [ ] The deployment report lists the app and the script as succeeded
 - [ ] You can name two things device preparation does better than classic Autopilot and two it can't do (yet)
 
-**Note:** The *personal or work* page in OOBE, the random `DESKTOP-` name and the other OOBE pages only go away with device association – physical Windows 11 devices with TPM 2.0 only, trainer demo.
+**Note:** The *personal or work* page, the naming page and the other OOBE pages only go away with device association – physical Windows 11 devices with TPM 2.0 only, trainer demo.
 
 **Note:** In the EEA, Windows may ask the user to allow single sign-on before the Company Portal signs in – that's expected; production devices get `AutoAcceptSsoPermission` = 1 ([Admin control for SSO prompts in Windows](https://learn.microsoft.com/entra/identity/devices/sso-admin-control)).
 
