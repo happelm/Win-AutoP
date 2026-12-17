@@ -167,6 +167,7 @@ lab:
     | Uninstall command | `cmd.exe /c exit 0` |
     | Install behavior | System |
     | Device restart behavior | No specific action |
+    | Allow available uninstall | No |
     | Detection rules | Custom detection script → `Detect-LanguagePack-fr-FR.ps1` from `C:\Win-AutoP\Win-AutoP-main\Labfiles\Language`, 32-bit = No |
     | Assignment | **Available for enrolled devices** → **All users** |
 
