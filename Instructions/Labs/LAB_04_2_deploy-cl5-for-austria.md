@@ -95,8 +95,10 @@ lab:
    | Minimum operating system | Windows 11 22H2 |
    | Detection rules | Use a custom detection script → `Detect-DeviceLanguage.ps1` from `C:\Win-AutoP\Win-AutoP-main\Labfiles\Language` |
    | Run script as 32-bit process on 64-bit clients | No |
-   | Enforce script signature check | No |
+   | Enforce script signature check and run script silently | No |
    | Assignment | Required → `Autopilot-Austria` |
+
+   **Signature check No:** The detection script runs without signature verification, still in the background as SYSTEM – the user sees nothing. The label *… and run script silently* only belongs to **Yes** (Learn: *Select No (default) to run the script without signature verification*).
 
    **Why Sysnative:** The Intune Management Extension runs Win32 app commands as a 32-bit process. `Sysnative` starts the 64-bit PowerShell, which has the `LanguagePackManagement` module.
 
