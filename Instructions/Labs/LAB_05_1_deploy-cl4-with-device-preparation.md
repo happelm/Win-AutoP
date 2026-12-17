@@ -43,22 +43,12 @@ lab:
    | Assignment | Required → `DP-Devices` |
 
    To Do is **not** added to the policy below: it installs after the desktop, and the Company Portal shows its progress.
-5. On the lab host, save these lines in Notepad as `C:\Win-AutoP\DP-OobeSettings.ps1` – it writes a marker and turns off the EEA single sign-on prompt (`AutoAcceptSsoPermission`) before the user reaches the desktop:
-
-   ```powershell
-   New-Item -Path "$env:ProgramData\Smart" -ItemType Directory -Force | Out-Null
-   "Device preparation ran at $(Get-Date -Format s)" | Set-Content -Path "$env:ProgramData\Smart\DevicePrep.txt"
-   foreach ($key in 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AAD', 'HKLM:\SOFTWARE\Policies\Microsoft\AAD') {
-       New-Item -Path $key -Force | Out-Null
-       New-ItemProperty -Path $key -Name AutoAcceptSsoPermission -PropertyType DWord -Value 1 -Force | Out-Null
-   }
-   ```
-
+5. The script `DP-OobeSettings.ps1` is in `C:\Win-AutoP\Win-AutoP-main\Labfiles\DevicePreparation` (downloaded in Lab 0.1). It writes a marker file and sets `AutoAcceptSsoPermission`, so Windows doesn't ask the user to allow single sign-on when the Company Portal opens.
 6. Intune admin center → Devices → Scripts and remediations → **Platform scripts** → Add → Windows 10 and later. Name `DP-OobeSettings`:
 
    | Setting | Value |
    |---|---|
-   | Script location | `C:\Win-AutoP\DP-OobeSettings.ps1` |
+   | Script location | `C:\Win-AutoP\Win-AutoP-main\Labfiles\DevicePreparation\DP-OobeSettings.ps1` |
    | Run this script using the logged on credentials | No |
    | Enforce script signature check | No |
    | Run script in 64 bit PowerShell Host | Yes |

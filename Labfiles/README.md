@@ -6,3 +6,4 @@
 | `Language/Install-DeviceLanguage.ps1` | 4.2 | Win32 app: installs de-DE with Install-Language, sets region, format and keyboard to German (Austria) for the device and new users, exit 3010; `-InstallOnly` only installs a language (self-service) |
 | `Language/Detect-DeviceLanguage.ps1` | 4.2 | Detection script for that app |
 | `Language/Detect-LanguagePack-fr-FR.ps1` | 4.2 (optional) | Detection script for the self-service app *French language pack* (same package, `-Language fr-FR -InstallOnly`) |
+| `DevicePreparation/DP-OobeSettings.ps1` | 5.1 | Platform script in the device preparation policy: marker file plus `AutoAcceptSsoPermission` (no EEA single sign-on prompt in the Company Portal) |
