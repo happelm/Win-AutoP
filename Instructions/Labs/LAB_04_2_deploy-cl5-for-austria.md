@@ -34,12 +34,21 @@ lab:
    (device.devicePhysicalIds -any (_ -eq "[OrderID]:Austria"))
    ```
 
-3. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Austria UD`. Use the same settings as `Autopilot Finance UD` in Lab 4.1, with these differences:
+3. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Austria UD`.
 
    | Setting | Value |
    |---|---|
-   | Language (Region) | Operating system default |
+   | Convert all targeted devices to Autopilot | No |
+   | Deployment mode | User-Driven |
+   | Join to Microsoft Entra ID as | Microsoft Entra joined |
+   | Microsoft Software License Terms | Hide |
+   | Privacy settings | Hide |
+   | Hide change account options | Hide |
+   | User account type | Standard |
+   | Allow pre-provisioned deployment | No |
+   | Language (Region) | **Operating system default** |
    | Automatically configure keyboard | Yes |
+   | Apply device name template | Yes |
    | Enter a name | {% raw %}`AT-%RAND:5%`{% endraw %} |
 
    Assignments → include `Autopilot-Austria`. Create.
@@ -104,12 +113,22 @@ lab:
 
 8. Apps → Windows → **Company Portal** (from Lab 4.1) → Properties → Assignments → Edit → add **Required** → `Autopilot-Austria`.
 
-9. Devices → Device onboarding → Enrollment → **Enrollment Status Page** → Create. Name `ESP-Austria`. Use the same settings as `ESP-Finance` in Lab 4.1, with these differences:
+9. Devices → Device onboarding → Enrollment → **Enrollment Status Page** → Create. Name `ESP-Austria`:
 
    | Setting | Value |
    |---|---|
-   | Show an error when installation takes longer than specified number of minutes | 90 |
+   | Show app and profile configuration progress | Yes |
+   | Show an error when installation takes longer than specified number of minutes | **90** |
+   | Show custom message when time limit or error occurs | Yes – `Setup failed. Call the Smart Inc. helpdesk.` |
+   | Turn on log collection and diagnostics page for end users | Yes |
+   | Only show page to devices provisioned by out-of-box experience (OOBE) | Yes |
+   | Install Windows quality updates (might restart the device) | No |
+   | Block device use until all apps and profiles are installed | Yes |
+   | Allow users to reset device if installation error occurs | Yes |
+   | Allow users to use device if installation error occurs | No |
    | Block device use until required apps are installed if they are assigned to the user/device | Selected → **German (Austria) language and region**, **Company Portal** |
+
+   90 minutes instead of 60, because the language pack is downloaded during the ESP.
 
    Assignments → include `Autopilot-Austria`. Create.
 
