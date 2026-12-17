@@ -51,7 +51,7 @@ lab:
    | Apply device name template | Yes |
    | Enter a name | {% raw %}`AT-%RAND:5%`{% endraw %} |
 
-   Assignments → include `Autopilot-Austria`. Create.
+   **Assignments** → Included groups → **Add groups** → `Autopilot-Austria`. Then **Create**.
 
    > **Why not German (Austria) in the profile:** The image has no German language pack. The profile could only select a language that is already installed – OOBE runs in English (US), and the Win32 app below brings German.
 
@@ -130,7 +130,7 @@ lab:
 
    90 minutes instead of 60, because the language pack is downloaded during the ESP.
 
-   Assignments → include `Autopilot-Austria`. Create.
+   **Assignments** → Included groups → **Add groups** → `Autopilot-Austria`. Then **Create**.
 
 10. Windows Autopilot → **Devices**: wait until CL5 shows group tag `Austria` and profile status **Assigned** (`Autopilot Austria UD`).
 

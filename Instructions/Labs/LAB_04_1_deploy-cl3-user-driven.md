@@ -34,7 +34,7 @@ lab:
    | Apply device name template | Yes |
    | Enter a name | {% raw %}`FIN-%RAND:5%`{% endraw %} |
 
-   Assignments → include `Autopilot-Finance`. Create.
+   **Assignments** → Included groups → **Add groups** → `Autopilot-Finance`. Then **Create**.
 
 2. Windows Autopilot → **Devices**: CL3 shows profile status **Not assigned** at first. The service assigns the profile once the dynamic group contains CL3 – usually within 5 to 15 minutes. **Sync** doesn't speed this up. Go on with the next steps while you wait.
 
@@ -62,7 +62,7 @@ lab:
    | Allow users to use device if installation error occurs | No |
    | Block device use until required apps are installed if they are assigned to the user/device | Selected → **Company Portal** |
 
-   Assignments → include `Autopilot-Finance`. Create.
+   **Assignments** → Included groups → **Add groups** → `Autopilot-Finance`. Then **Create**.
 
 > **Why a device group for the ESP:** During the device phase no user is signed in yet. An ESP assigned to the device group is known from the first second; a user-targeted ESP only arrives with the user – and its blocking apps are ignored during the device ESP (Learn: Windows Autopilot known issues).
 
