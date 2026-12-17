@@ -49,7 +49,7 @@ Sources: Learn – [Windows Autopilot known issues](https://learn.microsoft.com/
 
 - Classic Autopilot only: pre-provisioning, self-deploying, existing devices, reset, hybrid join, co-management, blocking the desktop until user configuration is applied.
 - Device preparation only: no pre-staging, near real-time monitoring, Win32 and LOB apps in the same deployment.
-- 2026 in device preparation: up to 25 apps per policy, managed installer during OOBE, automatic mode for Windows 365, device association with a TPM-backed tenant marker and OOBE customization, Enterprise App Management auto-update apps as blocking apps, unique names per associated device.
+- 2026 in device preparation: up to 25 apps per policy, managed installer during OOBE, automatic mode for Windows 365, device association with a TPM-backed tenant marker and OOBE customization, Enterprise App Management auto-update apps as blocking apps, unique names per associated device, desktop onboarding in Company Portal.
 - Trainer assessment: without device association, OOBE on Pro still asks personal or work use, and users get it wrong. For bulk rollouts today, classic Autopilot with OEM or partner registration. Watch the roadmap.
 
 ### Hybrid join
@@ -207,6 +207,12 @@ Sources: Learn – [Configure Windows Autopilot profiles](https://learn.microsof
 
 - OOBE settings in the device preparation policy apply only to associated devices.
 - Device association today: one device per CSV, upload only through Intune (OEM and partner announced for the future), no VMs, NTFS USB drive for the export. Removal only on the device with a script – a reset keeps the marker.
+### Desktop onboarding in Company Portal (December 2026)
+
+- After the first sign-in the Company Portal opens by itself and shows the required apps still installing plus the compliance state – non-blocking, ends with **You're all set!** when the device is compliant and all tracked apps are Installed or Failed.
+- Needs Company Portal 11.2.2099.0 or later, System context, Required to the policy's device group **and** selected under Apps in the policy; setting *Automatically launch the Company Portal app and display status for remaining configuration* = Yes. No device association needed.
+- Keep only essential apps in the policy, everything else Required to the device group. Available apps aren't tracked.
+
 - Monitoring: deployment report under Devices → Monitor, near real time. Device not added to the device group: check owner, role-assignable flag and the RBAC permission.
 
-Sources: Learn – [Overview of Windows Autopilot device preparation](https://learn.microsoft.com/autopilot/device-preparation/overview) · [Device preparation user-driven Entra join workflow](https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-workflow) · [Create a Windows Autopilot device preparation policy](https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy) · [Associate devices](https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-device-association) · [Device association FAQ](https://learn.microsoft.com/autopilot/device-preparation/device-association/faq) · [Device preparation known issues](https://learn.microsoft.com/autopilot/device-preparation/known-issues)
+Sources: Learn – [Overview of Windows Autopilot device preparation](https://learn.microsoft.com/autopilot/device-preparation/overview) · [Device preparation user-driven Entra join workflow](https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-workflow) · [Create a Windows Autopilot device preparation policy](https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy) · [Associate devices](https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-device-association) · [Device association FAQ](https://learn.microsoft.com/autopilot/device-preparation/device-association/faq) · [Device preparation known issues](https://learn.microsoft.com/autopilot/device-preparation/known-issues) · [Configure the desktop onboarding experience in Company Portal](https://learn.microsoft.com/autopilot/device-preparation/desktop-onboarding)
