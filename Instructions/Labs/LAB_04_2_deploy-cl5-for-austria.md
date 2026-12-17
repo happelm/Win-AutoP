@@ -48,9 +48,11 @@ lab:
 
 ## Package the language app
 
-4. On **SCCM**, download the lab files and the Microsoft Win32 Content Prep Tool. Open the release page <https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool>, download `IntuneWinAppUtil.exe` and save it to `C:\Software\IntuneWinAppUtil`. Then get the lab files:
+4. On **SCCM**, open an elevated PowerShell and download the Microsoft Win32 Content Prep Tool ([GitHub](https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool)) and the lab files:
 
    ```powershell
+   New-Item -Path C:\Software\IntuneWinAppUtil -ItemType Directory -Force | Out-Null
+   Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/microsoft/Microsoft-Win32-Content-Prep-Tool/master/IntuneWinAppUtil.exe' -OutFile 'C:\Software\IntuneWinAppUtil\IntuneWinAppUtil.exe' -UseBasicParsing
    Invoke-WebRequest -Uri 'https://github.com/happelm/Win-AutoP/archive/refs/heads/main.zip' -OutFile "$env:TEMP\Win-AutoP.zip" -UseBasicParsing
    Expand-Archive -Path "$env:TEMP\Win-AutoP.zip" -DestinationPath 'C:\Win-AutoP' -Force
    New-Item -Path C:\Software\Language -ItemType Directory -Force | Out-Null
