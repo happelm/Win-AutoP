@@ -11,11 +11,11 @@ lab:
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Deploy CL4 user-driven with Microsoft Entra hybrid join – to see every moving part, not to recommend it.
+**Goal:** Deploy CL6 user-driven with Microsoft Entra hybrid join – to see every moving part, not to recommend it.
 
 **Why:** Microsoft recommends Microsoft Entra join for new devices, also with Autopilot. Many customers still ask for hybrid join. After this lab you can show them what it costs: a connector, an OU, a domain join profile, device sync and line of sight to a domain controller.
 
-> **Important:** CL4 needs line of sight to DC1 during OOBE – network and DNS of `smart.etc`. In your pod every client has it, as in SCMI.
+> **Important:** CL6 needs line of sight to DC1 during OOBE – network and DNS of `smart.etc`. In your pod every client has it, as in SCMI.
 
 ## Turn on device sync
 
@@ -42,15 +42,15 @@ lab:
 
 7. Intune admin center → Intune Connector for Active Directory → Refresh: SRV1 is **Active**, version 6.2501.2000.5 or later.
 
-## Register CL4 and build the profiles
+## Register CL6 and build the profiles
 
-8. Register CL4 as in Lab 3.1 (checkpoint `OOBE`, Shift+F10, script), but with group tag `Hybrid`:
+8. Register CL6 as in Lab 3.1 (fresh from OOBE, Shift+F10, script), but with group tag `Hybrid`:
 
    ```powershell
    Get-WindowsAutopilotInfoCommunity -Online -GroupTag Hybrid
    ```
 
-   **Turn off** CL4 after the import. Delete the old CL4 record from Lab 5.1 in Intune (Devices → Windows → CL4 → Delete) so you don't confuse the two.
+   **Turn off** CL6 after the import.
 
 9. Entra admin center → Groups → New group: security, **Dynamic Device**, name `Autopilot-Hybrid`, rule:
 
@@ -82,26 +82,26 @@ lab:
 
     Assign to `Autopilot-Hybrid`.
 
-12. Wait until CL4 shows profile status **Assigned** in Windows Autopilot → Devices.
+12. Wait until CL6 shows profile status **Assigned** in Windows Autopilot → Devices.
 
-## Deploy CL4
+## Deploy CL6
 
-13. Apply checkpoint `OOBE` on CL4, start it and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
+13. Start CL6 and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
 14. After the restart, Windows shows the domain sign-in. Sign in as `SMART\User2`.
 15. Trace the blob:
 
     | Where | What you look for |
     |---|---|
-    | SRV1 → Event Viewer → Applications and Services Logs → Microsoft → Intune → **ODJConnectorService** → Admin/Operational | the request for CL4 and the blob that was created |
+    | SRV1 → Event Viewer → Applications and Services Logs → Microsoft → Intune → **ODJConnectorService** → Admin/Operational | the request for CL6 and the blob that was created |
     | DC1 → ADUC → `OU=Autopilot` | computer object `HYB-…` created by `msaODJ…` |
-    | CL4 → `dsregcmd /status` | `DomainJoined : YES`; `AzureAdJoined` becomes YES once Cloud Sync has synced the computer and the hybrid join task ran |
+    | CL6 → `dsregcmd /status` | `DomainJoined : YES`; `AzureAdJoined` becomes YES once Cloud Sync has synced the computer and the hybrid join task ran |
     | Entra admin center → Devices | first the Autopilot object, later a second object *Microsoft Entra hybrid joined* |
 
 ### Checkpoint
 
 - [ ] SRV1 is an active Intune Connector for Active Directory
-- [ ] CL4 is named `HYB-…`, domain joined and in `OU=Autopilot`
-- [ ] `dsregcmd /status` on CL4 shows `AzureAdJoined : YES` (may take until the next sync cycle and sign-in)
+- [ ] CL6 is named `HYB-…`, domain joined and in `OU=Autopilot`
+- [ ] `dsregcmd /status` on CL6 shows `AzureAdJoined : YES` (may take until the next sync cycle and sign-in)
 - [ ] You can name where the ODJ blob comes from and why the device needs line of sight to a DC
 
 **Note:** The Intune Connector for Active Directory runs as a managed service account and by default may only create computers in the **Computers** container. Each OU must be listed in the config file and confirmed with **Configure Managed Service Account**. Connector versions older than 6.2501.2000.5 can no longer process requests.

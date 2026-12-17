@@ -1,0 +1,150 @@
+---
+title: 'Lab 4.2 – Deploy CL5 for Austria'
+lab:
+    title: 'Lab 4.2 – Deploy CL5 for Austria'
+    module: 'Day 1 – Prepare, register, deploy'
+---
+
+# Lab 4.2 – Deploy CL5 for Austria
+
+**Estimated time:** 50 minutes
+
+> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
+
+**Goal:** Deploy CL5 – an English (US) image, like most OEM images – for a user in Austria: German display language, Austrian region and format, German keyboard, all installed by a blocking Win32 app in the enrollment status page before the user signs in.
+
+**Why:** OEM and reseller images usually come in one language. The **Language (Region)** setting of a deployment profile can only pick a language that is already in the image – it never installs one. Corporations therefore ship one image and add the local language during the ESP, per region group tag. This lab builds that chain for one country.
+
+## Register CL5 with group tag Austria
+
+1. Register CL5 from OOBE exactly as CL3 in [Lab 3.1](LAB_03_1_register-cl3-from-oobe.html) steps 1 to 5, but with group tag `Austria`. CL5 runs English (US), so the keyboard in OOBE is US – check the pasted lines for swapped characters again.
+
+   ```powershell
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+   Install-Script -Name Get-WindowsAutopilotInfoCommunity -Force
+   $env:Path += ";C:\Program Files\WindowsPowerShell\Scripts"
+   Get-WindowsAutopilotInfoCommunity -Online -GroupTag Austria
+   ```
+
+   After **1 device imported**, **Turn off** CL5. Don't let it continue OOBE.
+
+2. Entra admin center → Groups → **New group** – Security, `Autopilot-Austria`, Dynamic Device, rule:
+
+   ```text
+   (device.devicePhysicalIds -any (_ -eq "[OrderID]:Austria"))
+   ```
+
+3. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot-Austria UD`. Use the same settings as `Autopilot-Finance UD` in Lab 4.1, with these differences:
+
+   | Setting | Value |
+   |---|---|
+   | Language (Region) | Operating system default |
+   | Automatically configure keyboard | Yes |
+   | Enter a name | {% raw %}`AT-%RAND:5%`{% endraw %} |
+
+   Assignments → include `Autopilot-Austria`. Create.
+
+   > **Why not German (Austria) in the profile:** The image has no German language pack. The profile could only select a language that is already installed – OOBE runs in English (US), and the Win32 app below brings German.
+
+## Package the language app
+
+4. On **SCCM**, download the lab files and the Microsoft Win32 Content Prep Tool. Open the release page <https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool>, download `IntuneWinAppUtil.exe` and save it to `C:\Software\IntuneWinAppUtil`. Then get the lab files:
+
+   ```powershell
+   Invoke-WebRequest -Uri 'https://github.com/happelm/Win-AutoP/archive/refs/heads/main.zip' -OutFile "$env:TEMP\Win-AutoP.zip" -UseBasicParsing
+   Expand-Archive -Path "$env:TEMP\Win-AutoP.zip" -DestinationPath 'C:\Win-AutoP' -Force
+   New-Item -Path C:\Software\Language -ItemType Directory -Force | Out-Null
+   Copy-Item 'C:\Win-AutoP\Win-AutoP-main\Labfiles\Language\Install-DeviceLanguage.ps1' C:\Software\Language
+   ```
+
+5. Read `Install-DeviceLanguage.ps1` before you package it. Find the four parameters (`Language`, `Culture`, `GeoId`, `InputMethod`) and the order of the steps:
+
+   | Step | Cmdlet | What it changes |
+   |---|---|---|
+   | 1 | `Install-Language -CopyToSettings` | Downloads the German language pack and features from Windows Update and makes German the system preferred UI language |
+   | 2 | `Set-SystemPreferredUILanguage` | Sets German as system preferred UI language (again, in case the language was already installed) |
+   | 3 | `Set-WinUserLanguageList`, `Set-Culture`, `Set-WinHomeLocation`, `Set-WinSystemLocale` | Keyboard, regional format, home location Austria, system locale – for the account that runs the script (SYSTEM) |
+   | 4 | `Copy-UserInternationalSettingsToSystem` | Copies those settings to the welcome screen and to every new user profile |
+
+   The script ends with exit code `3010` – Intune treats it as *soft reboot* and restarts the device before the user signs in. The display language needs that restart.
+
+6. Build the package:
+
+   ```powershell
+   C:\Software\IntuneWinAppUtil\IntuneWinAppUtil.exe -c C:\Software\Language -s Install-DeviceLanguage.ps1 -o C:\Software\Output -q
+   ```
+
+   The result is `C:\Software\Output\Install-DeviceLanguage.intunewin`.
+
+## Create the app and the ESP
+
+7. Intune admin center → **Apps** → **Windows** → **Create** → **Windows app (Win32)**. Upload `Install-DeviceLanguage.intunewin`:
+
+   | Setting | Value |
+   |---|---|
+   | Name | `German (Austria) language and region` |
+   | Publisher | `Smart Inc.` |
+   | Install command | `%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\Install-DeviceLanguage.ps1` |
+   | Uninstall command | `cmd.exe /c exit 0` |
+   | Install behavior | System |
+   | Device restart behavior | App install may force a device restart |
+   | Return codes | keep the defaults – `3010` = **Soft reboot** |
+   | Operating system architecture | 64-bit |
+   | Minimum operating system | Windows 11 22H2 |
+   | Detection rules | Use a custom detection script → `Detect-DeviceLanguage.ps1` from `C:\Win-AutoP\Win-AutoP-main\Labfiles\Language` |
+   | Run script as 32-bit process on 64-bit clients | No |
+   | Enforce script signature check | No |
+   | Assignment | Required → `Autopilot-Austria` |
+
+   **Why Sysnative:** The Intune Management Extension runs Win32 app commands as a 32-bit process. `Sysnative` starts the 64-bit PowerShell, which has the `LanguagePackManagement` module.
+
+8. Apps → Windows → **Company Portal** (from Lab 4.1) → Properties → Assignments → Edit → add **Required** → `Autopilot-Austria`.
+
+9. Devices → Device onboarding → Enrollment → **Enrollment Status Page** → Create. Name `ESP-Austria`. Use the same settings as `ESP-Finance` in Lab 4.1, with these differences:
+
+   | Setting | Value |
+   |---|---|
+   | Show an error when installation takes longer than specified number of minutes | 90 |
+   | Block device use until required apps are installed if they are assigned to the user/device | Selected → **German (Austria) language and region**, **Company Portal** |
+
+   Assignments → include `Autopilot-Austria`. Create.
+
+10. Windows Autopilot → **Devices**: wait until CL5 shows group tag `Austria` and profile status **Assigned** (`Autopilot-Austria UD`).
+
+## Deploy CL5
+
+11. Hyper-V Manager: start CL5 and connect. OOBE runs in English (US) and shows your branding on the work account page.
+12. Sign in as User2 (`user2@<your tenant domain>`). In the **Device setup** phase of the ESP, expand **Apps**: `German (Austria) language and region` downloads and installs. This is the longest step – Windows Update delivers the language pack and its features. Use the time to read the note on Learn's limits below.
+13. The device restarts after the app (exit code 3010). The account setup phase and the first sign-in of User2 already run in German.
+14. On CL5, right-click Start → **Terminal**:
+
+    ```powershell
+    hostname
+    Get-SystemPreferredUILanguage
+    Get-InstalledLanguage
+    Get-Culture | Select-Object Name, DisplayName
+    Get-WinHomeLocation
+    Get-WinUserLanguageList | Select-Object LanguageTag, InputMethodTips
+    Get-Content "$env:ProgramData\Smart\Install-DeviceLanguage.log" -Tail 20
+    ```
+
+15. Intune admin center → Apps → Windows → `German (Austria) language and region` → **Device install status**: CL5 shows **Installed**. Devices → Windows → `AT-xxxxx`: primary user User2.
+
+### Checkpoint
+
+- [ ] CL5 is registered with group tag `Austria` and member of `Autopilot-Austria`
+- [ ] The ESP blocked on `German (Austria) language and region` and restarted the device
+- [ ] `hostname` returns `AT-` plus five random characters
+- [ ] `Get-SystemPreferredUILanguage` returns `de-DE`, `Get-Culture` returns `de-AT`
+- [ ] The first sign-in of User2 shows a German desktop with the German keyboard
+- [ ] You can explain why the profile setting **Language (Region)** doesn't install German
+
+**Note:** The Learn page of the **LanguagePackManagement CSP** lists it for Windows Insider Preview only, and installing goes through an *Execute* node – there is no settings catalog setting you could add to an Autopilot profile. The PowerShell module `LanguagePackManagement` (Windows 11 and Windows Server 2022 or later) is the supported way for an app.
+
+**Note:** Windows 11 removes preinstalled languages that no user has used, through the scheduled task `LPRemove`. A language installed by `Install-Language -CopyToSettings` is the system preferred UI language and isn't touched. If you preinstall several languages in an image, the policy `BlockCleanupOfUnusedPreinstalledLangPacks` keeps them.
+
+**Note:** Another country is another group tag, profile, app parameter set and ESP – for example `-Language fr-FR -Culture fr-CH -GeoId 223 -InputMethod '100C:0000100C'` for Switzerland (French). Keep the profiles identical otherwise. Large OEM customers get multi-language images with an `Oobe.xml` per region instead; then the profile can pick the language.
+
+**Note:** `Install-Language` needs Windows Update access. Behind a proxy or with Windows Update blocked during the ESP, the app times out – the 90-minute ESP limit and the log in `%ProgramData%\Smart` show you where.
+
+<!-- Sources: Learn – Install-Language (LanguagePackManagement, -CopyToSettings), Set-SystemPreferredUILanguage, Copy-UserInternationalSettingsToSystem (Windows 11, WelcomeScreen/NewUser, restart), LanguagePackManagement CSP (Insider only, StartInstallation execute), Language packs for Windows (LPRemove, BlockCleanupOfUnusedPreinstalledLangPacks), Windows Autopilot profile settings (Language (Region)), Prepare Win32 app content for upload (IntuneWinAppUtil -c -s -o -q), Win32 app management (return code 3010 soft reboot, 32-bit IME -> Sysnative), Table of Geographical Locations (GeoId 14 Austria). VERIFY: runtime of Install-Language in the ESP (download size, minutes); ESP soft reboot on 3010 during device setup; Set-WinUserLanguageList/Set-Culture as SYSTEM + Copy-UserInternationalSettingsToSystem yields de-AT for the first user; keyboard layout 0C07:00000407 shown as German (Austria) / German; Win32 app wizard labels (Create vs Add). -->

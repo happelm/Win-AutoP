@@ -95,7 +95,7 @@ lab:
 
 ## Deploy CL4
 
-13. Hyper-V Manager: CL4 → apply checkpoint `OOBE`, start and connect.
+13. Hyper-V Manager: start CL4 (still off in OOBE) and connect.
 14. Walk through OOBE and write down every page you see, for example region, keyboard, network, license terms, *How would you like to set up this device?*, sign-in, privacy. Choose **work or school** where asked.
 15. Sign in as User2. After the sign-in, device preparation shows its own progress page with a percentage. Note what it lists.
 16. On the desktop, check in PowerShell:

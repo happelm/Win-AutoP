@@ -70,7 +70,7 @@ lab:
 
 ## Deploy CL3
 
-6. Hyper-V Manager: CL3 → **Apply** checkpoint `OOBE` (it is still off from Lab 3.1). Start CL3 and connect.
+6. Hyper-V Manager: start CL3 (it is still off in OOBE from Lab 3.1) and connect. OOBE downloads the Autopilot profile when it starts.
 7. Watch OOBE. Note every page that appears – with a wired network and the profile above, region, keyboard, EULA and privacy pages are skipped. The work account page shows your company branding.
 8. Sign in as User1 (`user1@<your tenant domain>`). Watch the enrollment status page:
 
@@ -112,6 +112,6 @@ lab:
 
 **Note:** The classic naming template allows at most 15 characters. {% raw %}`%SERIAL%`{% endraw %} is cut to fit, and Hyper-V serial numbers are long – that's why the lab uses {% raw %}`%RAND:5%`{% endraw %}. Device preparation allows names up to 63 characters (Lab 5.1).
 
-**Note:** If CL3 runs a normal OOBE instead of the Autopilot pages, the profile wasn't **Assigned** when OOBE started. Turn CL3 off, apply checkpoint `OOBE` and start again once the profile is assigned.
+**Note:** If CL3 runs a normal OOBE instead of the Autopilot pages, the profile wasn't **Assigned** when OOBE started. Don't sign in. Wait until the profile is **Assigned**, then press **Shift+F10** and run `shutdown /r /t 0` – OOBE starts over and downloads the profile again. If CL3 already reached the desktop without Autopilot, ask the trainer: the device has to be wiped from Intune (Lab 9.1 shows how), not rolled back.
 
 <!-- Sources: Learn – User-driven Microsoft Entra join tutorial (profile settings), Set up the Enrollment Status Page (settings, phases, diagnostics), Windows Autopilot known issues (user-targeted ESP blocking apps ignored during device ESP), What's new (quality updates default). Profile table pattern from MDDMI Lab 3.4 (tested). Autopilot troubleshooting FAQ (event log path, diagnostics page conditions). Registry key Provisioning\Diagnostics\Autopilot + CloudAssignedTenantDomain = community (Michael Niehaus, Get-AutopilotDiagnostics). VERIFY: exact ESP setting labels; profile name value in that key. -->

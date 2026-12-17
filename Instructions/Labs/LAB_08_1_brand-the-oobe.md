@@ -11,7 +11,7 @@ lab:
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Build an AutopilotBranding 4.x package with your own choice of tasks, deliver it as a blocking app in the ESP and redeploy CL3, so that the first desktop already looks like your company.
+**Goal:** Build an AutopilotBranding 4.x package with your own choice of tasks, deliver it as a blocking app in the ESP and redeploy CL5, so that the first desktop already looks like your company.
 
 **Why:** Autopilot itself only hides OOBE pages and names the device. Everything users see on their first desktop – wallpaper, Start and taskbar, removed consumer apps, time zone, OEM support info – comes from what runs during the ESP. Michael Niehaus' AutopilotBranding (community, MIT license) bundles about 40 such tweaks. Since version 4.0 it's a PowerShell module with a JSON project, a builder UI and a headless builder that produces the `.intunewin` file.
 
@@ -53,7 +53,7 @@ lab:
 
    | Task | Why it stays off in this lab |
    |---|---|
-   | `Rename-ABComputer` | The deployment profile already names the device (Lab 4.1). Two naming mechanisms fight each other. |
+   | `Rename-ABComputer` | The deployment profile already names the device (Lab 4.2). Two naming mechanisms fight each other. |
    | `Set-ABEnterpriseEdition` | Edition upgrades belong to licensing (subscription activation), not to branding. |
    | `Remove-ABInstalledPrograms`, `Remove-ABOffice` | Removing programs needs a tested list per hardware model. `Remove-ABInstalledPrograms` is disabled by default for that reason. |
    | `Install-ABWinGetPackages`, `Update-ABEdge`, `Update-ABApps` | Downloads in the ESP cost minutes. Try one in Part D if time permits. |
@@ -78,19 +78,19 @@ lab:
    | Uninstall command | `cmd.exe /c del %ProgramData%\Microsoft\AutopilotBranding\AutopilotBranding.ps1.tag` |
    | Install behavior | System |
    | Detection rule | File – path `%ProgramData%\Microsoft\AutopilotBranding`, file `AutopilotBranding.ps1.tag`, **File or folder exists** |
-   | Assignment | Required – `Autopilot-Finance` |
+   | Assignment | Required – `Autopilot-Austria` |
 
    The uninstall command only deletes the tag file: the branding itself can't be undone. That's by design.
 
-8. Open the ESP profile from Lab 4.1 → **Properties** → **Settings** → **Block device use until required apps are installed** → **Selected** → add `Autopilot Branding`.
+8. Open `ESP-Austria` from Lab 4.2 → **Properties** → **Settings** → **Block device use until required apps are installed** → **Selected** → add `Autopilot Branding`.
 
-9. Check the assignment of the app: required for `Autopilot-Finance`. Check in Entra ID that CL3 is still a member of that group (Lab 3.1). Device install status stays empty until CL3 enrolls again.
+9. Check the assignment of the app: required for `Autopilot-Austria`. Check in Entra ID that CL5 is still a member of that group (Lab 4.2). Device install status stays empty until CL5 enrolls again.
 
-## Part C – Redeploy CL3
+## Part C – Redeploy CL5
 
-10. On the lab host, restore CL3 to checkpoint `OOBE` and start it. Deploy as User1 as in Lab 4.1.
+10. Intune admin center → Devices → Windows → `AT-xxxxx` (CL5) → **Wipe**. Leave **Retain enrollment state and user account** cleared and confirm. CL5 restarts, resets Windows and comes back to OOBE in English (US) after 15 to 30 minutes – the language pack is gone with the reset. Deploy as User2 as in Lab 4.2. A wipe needs Windows RE: if nothing happens, check `reagentc /info` on CL5 (Lab 9.1).
 11. During the **Device setup** phase of the ESP, expand **Apps** – `Autopilot Branding` is listed and blocks until it's done.
-12. After sign-in, compare with your notes from Lab 4.1: wallpaper, Start alignment, search icon, missing Widgets button, no Edge desktop icon, **Settings** → **System** → **About** support info, time zone.
+12. After sign-in, compare with your notes from Lab 4.2: wallpaper, Start alignment, search icon, missing Widgets button, no Edge desktop icon, **Settings** → **System** → **About** support info, time zone.
 13. Read the log. The script runs in system context during OOBE, and the log tells you which task did what:
 
     ```powershell
@@ -102,13 +102,13 @@ lab:
 ## Part D – Optional, if time permits
 
 15. Open the web builder <https://mtniehaus.github.io/AutopilotBranding/> and load your `AutopilotBranding.json`. It runs in the browser; files aren't uploaded.
-16. Enable `Install-ABWinGetPackages` with one small package (for example `7zip.7zip`), rebuild, upload the new `.intunewin` to the same app and redeploy CL3. Measure how much longer the device phase takes.
+16. Enable `Install-ABWinGetPackages` with one small package (for example `7zip.7zip`), rebuild, upload the new `.intunewin` to the same app and wipe CL5 again. Measure how much longer the device phase takes.
 
 ### Checkpoint
 
 - [ ] `AutopilotBranding.intunewin` built from your own project
 - [ ] Autopilot Branding listed as blocking app in the device phase of the ESP
-- [ ] At least five customizations visible on CL3 after the redeploy
+- [ ] At least five customizations visible on CL5 after the redeploy, still in German (Austria)
 - [ ] `AutopilotBranding.log` read, and you can name the task behind each change
 
 **Community:** AutopilotBranding is a community project by Michael Niehaus (MIT license), not a Microsoft product. Pin the version you tested and read the change history before you update – the 4.0 release replaced `Config.xml` with the JSON project format (the builder can import an old `Config.xml`).

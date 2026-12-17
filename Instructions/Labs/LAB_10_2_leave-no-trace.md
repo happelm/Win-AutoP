@@ -17,8 +17,8 @@ lab:
 
 ## Deregister in the right order
 
-1. Intune admin center → Devices → Windows → Windows devices: select every device of this course (`FIN-…`, `EXS-…`, CL4, `HYB-…` and old records from checkpoint restores) → **Delete**. Answer **Yes** – a delete only removes the record, the VMs are thrown away anyway.
-2. Windows Autopilot → **Devices**: for each of CL1, CL3 and – if you did Lab 7.2 – CL4, select the device → **…** → **Unassign user** if the option is offered. Then select all of them → **Delete** → Yes.
+1. Intune admin center → Devices → Windows → Windows devices: select every device of this course (`FIN-…`, `AT-…`, `EXS-…`, CL4, `HYB-…` and old records from wipes in Lab 10.1) → **Delete**. Answer **Yes** – a delete only removes the record, the VMs are thrown away anyway.
+2. Windows Autopilot → **Devices**: for each of CL1, CL3, CL5 and – if you registered it – CL6, select the device → **…** → **Unassign user** if the option is offered. Then select all of them → **Delete** → Yes.
 3. Select **Sync**, then **Refresh** every few minutes until the list is empty.
 4. Entra admin center → Entra ID → Devices → All devices: look, don't delete. Microsoft advises against deleting Entra joined device objects by hand after a deregistration – a device that was enrolled can stay listed. Hybrid joined objects (`HYB-…`) leave Entra ID once you delete the computer in AD (step 6) and Cloud Sync runs.
 

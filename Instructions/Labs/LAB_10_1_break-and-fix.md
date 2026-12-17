@@ -18,7 +18,14 @@ lab:
 ## Rules
 
 1. The trainer hands each pair scenario cards. The **breaker** reads a card and changes your partner's tenant as described – the partner doesn't watch.
-2. The **fixer** restores CL3 or CL4 (the card says which) to checkpoint `OOBE` and deploys it as in Lab 4.1 or 5.1.
+2. The **fixer** deploys the device that the card names once more, as in Lab 4.1, 4.2 or 5.1:
+
+   | Device | How it goes back to OOBE |
+   |---|---|
+   | CL3, CL4, CL5 | Intune admin center → Devices → Windows → the device → **Wipe**. Leave **Retain enrollment state and user account** cleared. The VM restarts into OOBE after 15 to 30 minutes. |
+   | CL6 (if you skipped Lab 7.2) | Fresh in OOBE – register it from OOBE with the group tag on the card first (Lab 3.1). |
+
+   Start the wipe right after the breaker is done – it is the longest wait of the round.
 3. Before opening any log, the fixer writes down the suspected phase:
 
    | Phase | Typical symptom |

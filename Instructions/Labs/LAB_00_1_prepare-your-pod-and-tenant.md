@@ -11,7 +11,7 @@ lab:
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Sync User1 and User2 to your tenant, open MDM enrollment for them, brand the sign-in page, size CL3 and CL4 for Autopilot and give the cloned CL1 and CL2 a hardware identity that no Autopilot tenant knows yet.
+**Goal:** Sync User1 and User2 to your tenant, open MDM enrollment for them, brand the sign-in page, size CL3 to CL6 for Autopilot and give the cloned CL1 and CL2 a hardware identity that no Autopilot tenant knows yet.
 
 **Why:** CL1 and CL2 are cloned from the course image. A clone can carry a serial number that was registered in another tenant in an earlier course – OOBE then picks up that tenant's profile, and you troubleshoot a problem that isn't yours.
 
@@ -62,17 +62,17 @@ lab:
     Expand-Archive -Path "$env:TEMP\Win-AutoP.zip" -DestinationPath 'C:\Win-AutoP' -Force
     ```
 
-12. Open an elevated PowerShell on the lab host and list your VMs. Note the exact names of CL1, CL2, CL3 and CL4 – use them in all commands below.
+12. Open an elevated PowerShell on the lab host and list your VMs. Note the exact names of CL1 to CL6 – use them in all commands below.
 
     ```powershell
     Get-VM | Select-Object Name, State, ProcessorCount, @{n='MemoryGB';e={$_.MemoryStartup/1GB}}, Generation
     ```
 
-13. CL3 and CL4 get a fresh BIOS serial number with every installation of the course machine – they need no new identity. Turn them off if they are running (**Turn off** is fine – they are in OOBE) and give both at least 2 virtual processors and 4 GB RAM:
+13. CL3 to CL6 are fresh Windows 11 VMs in OOBE; CL5 and CL6 run English (US). All four get a fresh BIOS serial number with every installation of the course machine – they need no new identity. Turn them off if they are running (**Turn off** is fine – they are in OOBE) and give each at least 2 virtual processors and 4 GB RAM:
 
     ```powershell
-    Set-VMProcessor -VMName CL3, CL4 -Count 2
-    Set-VMMemory -VMName CL3, CL4 -StartupBytes 4GB
+    Set-VMProcessor -VMName CL3, CL4, CL5, CL6 -Count 2
+    Set-VMMemory -VMName CL3, CL4, CL5, CL6 -StartupBytes 4GB
     ```
 
 14. CL1 and CL2 are domain-joined clones from the course image. Give them a new BIOS serial number and BIOS GUID before CL1's hash goes to Autopilot in Lab 3.2. In each VM, sign in and **Shut down** Windows (not *Turn off*). Then run the script once per VM and check that it reports `ReturnValue: 0` and a new serial number:
@@ -88,23 +88,19 @@ lab:
     Get-CimInstance Win32_BIOS | Select-Object SerialNumber
     ```
 
-15. Create a checkpoint of CL3 and CL4 while they are off. You will return to it several times today and tomorrow.
-
-    ```powershell
-    Checkpoint-VM -Name CL3, CL4 -SnapshotName OOBE
-    ```
-
 ### Checkpoint
 
 - [ ] User1 and User2 are listed in Entra ID with **On-premises sync enabled** Yes and a license
 - [ ] MDM user scope is **All**
 - [ ] Custom branding shows a banner logo and the sign-in page text
 - [ ] CL1 and CL2 report a new BIOS serial number
-- [ ] CL3 and CL4 have 2 vCPUs, 4 GB RAM and a checkpoint `OOBE`
+- [ ] CL3 to CL6 have 2 vCPUs and 4 GB RAM and are turned off in OOBE
 
 **Note:** Autopilot VMs need at least 2 virtual processors and 4 GB RAM (Learn: Windows Autopilot device guidelines). With less, OOBE can hang or time out during the enrollment status page.
 
 **Note:** The hardware hash includes the serial number, and Windows Autopilot matches a device by its hash. A new serial number and BIOS GUID make a cloned VM a device that no tenant has registered. A device that is still registered in another tenant can't be imported into yours (error 808, *ZtdDeviceAssignedToOtherTenant*) – only the other tenant, or Microsoft Support with proof of ownership, can remove that registration.
+
+**Why no checkpoints:** Every Autopilot device in this course starts from a fresh OOBE exactly once – CL3 (Lab 4.1), CL4 (Lab 5.1), CL5 (Lab 4.2), CL6 (Lab 7.2 or Lab 10.1). A second deployment of the same device goes through an Autopilot Reset (Lab 9.1) or an Intune wipe (Lab 8.1), the way it works in production. A Hyper-V checkpoint restores a disk that the tenant has already forgotten, or still remembers: the Entra device, the Intune record and the Autopilot record no longer match.
 
 **Note:** A wrong scoping filter produces no error – the Cloud Sync configuration shows healthy and syncs nothing. If the scope was wrong, delete the configuration and create it again. To test one user, use **Provision on demand** with the distinguished name of User1.
 
