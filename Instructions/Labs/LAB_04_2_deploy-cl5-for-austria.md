@@ -182,7 +182,7 @@ lab:
 - [ ] CL5 is registered with group tag `Austria` and member of `Autopilot-Austria`
 - [ ] The ESP blocked on `German (Austria) language and region` and restarted the device
 - [ ] `hostname` returns `AT-` plus five random characters
-- [ ] `Get-SystemPreferredUILanguage` returns `de-DE`, `Get-Culture` returns `de-AT`
+- [ ] `Get-SystemPreferredUILanguage` and `Get-Culture` return `de-AT`
 - [ ] The first sign-in of User2 shows a German desktop with the German keyboard
 - [ ] You can explain why the profile setting **Language (Region)** doesn't install German
 - [ ] Optional: User2 installed French from the Company Portal and switched the display language
