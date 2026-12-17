@@ -43,11 +43,13 @@ lab:
    | Assignment | Required → `DP-Devices` |
 
    To Do is **not** added to the policy below: it installs after the desktop, and the Company Portal shows its progress.
-5. On the lab host, save these two lines in Notepad as `C:\Win-AutoP\DP-Marker.ps1`:
+5. On the lab host, save these lines in Notepad as `C:\Win-AutoP\DP-Marker.ps1` – it writes a marker and turns off the EEA single sign-on prompt before the user reaches the desktop:
 
    ```powershell
    New-Item -Path "$env:ProgramData\Smart" -ItemType Directory -Force | Out-Null
    "Device preparation ran at $(Get-Date -Format s)" | Set-Content -Path "$env:ProgramData\Smart\DevicePrep.txt"
+   New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AAD' -Force | Out-Null
+   New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AAD' -Name AutoAcceptSsoPermission -PropertyType DWord -Value 1 -Force | Out-Null
    ```
 
 6. Intune admin center → Devices → Scripts and remediations → **Platform scripts** → Add → Windows 10 and later. Name `DP-Marker`:
@@ -144,8 +146,6 @@ lab:
 
 **Note:** The *personal or work* page, the naming page and the other OOBE pages only go away with device association – physical Windows 11 devices with TPM 2.0 only, trainer demo.
 
-**Note:** In the EEA, Windows may ask the user to allow single sign-on before the Company Portal signs in – that's expected; production devices get `AutoAcceptSsoPermission` = 1 ([Admin control for SSO prompts in Windows](https://learn.microsoft.com/entra/identity/devices/sso-admin-control)).
-
 **Note:** If **Intune Provisioning Client** isn't found as owner, add the service principal once per tenant – in PowerShell with `Microsoft.Graph.Applications`:
 
 ```powershell
@@ -155,4 +155,4 @@ New-MgServicePrincipal -AppId 'f1346770-5b25-470b-88bd-d5744ab7952c'
 
 A 409 *already in use* error means the principal exists – search for it again.
 
-<!-- Sources: Learn – Configure the desktop onboarding experience in Company Portal (EEA SSO AutoAcceptSsoPermission, CP 11.2.2099.0+, System, Required to device group + Allowed Applications, setting name, You're all set!, Status details in report, Available/LOB apps not tracked, auto-launch only after first sign-in); Device association overview (Pro page hidden only for associated devices) + requirements (physical only, KB5120998); Intune Customer Success blog "Introducing desktop onboarding for Windows Autopilot device preparation". Learn – Device preparation user-driven Entra join tutorial steps 3-7 (assigned group, owner Intune Provisioning Client f1346770-..., Intune Autopilot ConfidentialClient alias, New-MgServicePrincipal, policy settings, 15-720 minutes, OOBE settings only for associated devices, 25 apps/10 scripts, system context, user-group assignment); Identify devices as corporate-owned (CSV without header, Manufacturer/model/serial type, ownership table, enrollment status). VERIFY: To Do as Store app name; desktop onboarding with no compliance policy assigned (default Compliant); report path "Windows Autopilot device preparation deployments" under Devices → Monitor; exact manufacturer/model strings Hyper-V Gen2 reports; device prep progress page wording. -->
+<!-- Sources: Learn – Admin control for SSO prompts in Windows (HKLM\SOFTWARE\Policies\Microsoft\Windows\AAD AutoAcceptSsoPermission DWORD 1, needs KB5101650 July 2026 on 24H2/25H2; VERIFY: the screenshot on that page shows Policies\Microsoft\AAD without \Windows – text path used). Learn – Configure the desktop onboarding experience in Company Portal (CP 11.2.2099.0+, System, Required to device group + Allowed Applications, setting name, You're all set!, Status details in report, Available/LOB apps not tracked, auto-launch only after first sign-in); Device association overview (Pro page hidden only for associated devices) + requirements (physical only, KB5120998); Intune Customer Success blog "Introducing desktop onboarding for Windows Autopilot device preparation". Learn – Device preparation user-driven Entra join tutorial steps 3-7 (assigned group, owner Intune Provisioning Client f1346770-..., Intune Autopilot ConfidentialClient alias, New-MgServicePrincipal, policy settings, 15-720 minutes, OOBE settings only for associated devices, 25 apps/10 scripts, system context, user-group assignment); Identify devices as corporate-owned (CSV without header, Manufacturer/model/serial type, ownership table, enrollment status). VERIFY: To Do as Store app name; desktop onboarding with no compliance policy assigned (default Compliant); report path "Windows Autopilot device preparation deployments" under Devices → Monitor; exact manufacturer/model strings Hyper-V Gen2 reports; device prep progress page wording. -->
