@@ -26,7 +26,7 @@ lab:
 
    **Windows RE status** must be **Enabled**. If it shows Disabled, run `reagentc.exe /enable` and check again. If WinRE can't be enabled (no `winre.wim` on the VM), tell the trainer – Autopilot Reset fails immediately without WinRE.
 
-3. Intune admin center → Devices → Windows → CL3 (`FIN…`): note **Device name**, **Primary user**, **Enrolled date** and the Entra device ID (Overview → Hardware or the Entra device link).
+3. Intune admin center → Devices → Windows → CL3 (`FIN-…`): note **Device name**, **Primary user**, **Enrolled date** and the Entra device ID (Overview → Hardware or the Entra device link).
 
 ## Reset
 

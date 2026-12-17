@@ -17,15 +17,15 @@ lab:
 
 ## Deregister in the right order
 
-1. Intune admin center → Devices → Windows → Windows devices: select every device of this course (`FIN…`, `AT…`, `EXS…`, CL4, `HYB…` and old records from wipes in Lab 10.1) → **Delete**. Answer **Yes** – a delete only removes the record, the VMs are thrown away anyway.
+1. Intune admin center → Devices → Windows → Windows devices: select every device of this course (`FIN-…`, `AT-…`, `EXS-…`, CL4, `HYB-…` and old records from wipes in Lab 10.1) → **Delete**. Answer **Yes** – a delete only removes the record, the VMs are thrown away anyway.
 2. Windows Autopilot → **Devices**: for each of CL1, CL3, CL5 and – if you registered it – CL6, select the device → **…** → **Unassign user** if the option is offered. Then select all of them → **Delete** → Yes.
 3. Select **Sync**, then **Refresh** every few minutes until the list is empty.
-4. Entra admin center → Entra ID → Devices → All devices: look, don't delete. Microsoft advises against deleting Entra joined device objects by hand after a deregistration – a device that was enrolled can stay listed. Hybrid joined objects (`HYB…`) leave Entra ID once you delete the computer in AD (step 6) and Cloud Sync runs.
+4. Entra admin center → Entra ID → Devices → All devices: look, don't delete. Microsoft advises against deleting Entra joined device objects by hand after a deregistration – a device that was enrolled can stay listed. Hybrid joined objects (`HYB-…`) leave Entra ID once you delete the computer in AD (step 6) and Cloud Sync runs.
 
 ## Remove the rest
 
 5. Devices → Device onboarding → Enrollment → **Corporate device identifiers**: select CL1 and CL4 → **Delete**.
-6. If you did Lab 7.2: DC1 → ADUC → `OU=Autopilot` → delete the `HYB…` computer. Intune admin center → Intune Connector for Active Directory: SRV1 stays listed and is cleaned up automatically after 30 days of inactivity.
+6. If you did Lab 7.2: DC1 → ADUC → `OU=Autopilot` → delete the `HYB-…` computer. Intune admin center → Intune Connector for Active Directory: SRV1 stays listed and is cleaned up automatically after 30 days of inactivity.
 7. ConfigMgr console → Assets and Compliance → Devices: delete CL1's old client record. DC1 → ADUC → `OU=Cloud`: delete CL1's old computer object – CL1 left the domain in Lab 7.1.
 8. Optional, if your tenant is used again: delete the companion app registration from Lab 8.2 (Entra admin center → App registrations).
 

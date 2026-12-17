@@ -32,7 +32,7 @@ lab:
    | Language (Region) | German (Austria) |
    | Automatically configure keyboard | Yes |
    | Apply device name template | Yes |
-   | Enter a name | {% raw %}`FIN%RAND:5%`{% endraw %} |
+   | Enter a name | {% raw %}`FIN-%RAND:5%`{% endraw %} |
 
    Assignments → include `Autopilot-Finance`. Create.
 
@@ -97,12 +97,12 @@ lab:
     The registry key holds what the device downloaded from the Autopilot service – find your tenant domain (`CloudAssignedTenantDomain`) and the profile name. Event Viewer → Applications and Services Logs → Microsoft → Windows → **ModernDeployment-Diagnostics-Provider** → **Autopilot** shows the same profile settings as events.
 
 11. Start menu: **Company Portal** is installed. User1 is a standard user: `net localgroup administrators` doesn't list User1.
-12. Intune admin center → Devices → Windows → CL3 (now `FINxxxxx`): **Ownership** Corporate, primary user User1. Windows Autopilot → Devices → CL3: **Associated Intune device** and **Associated Entra device** are filled.
+12. Intune admin center → Devices → Windows → CL3 (now `FIN-xxxxx`): **Ownership** Corporate, primary user User1. Windows Autopilot → Devices → CL3: **Associated Intune device** and **Associated Entra device** are filled.
 
 ### Checkpoint
 
 - [ ] OOBE skipped region, keyboard, EULA and privacy and showed your branding
-- [ ] `hostname` returns `FIN` plus five random characters
+- [ ] `hostname` returns `FIN-` plus five random characters
 - [ ] `dsregcmd /status`: `AzureAdJoined : YES`, `DomainJoined : NO`
 - [ ] The Company Portal was installed before the desktop appeared
 - [ ] The Autopilot registry key shows your tenant domain and the profile `Autopilot-Finance UD`
@@ -110,8 +110,8 @@ lab:
 
 **Note:** New ESP profiles set **Install Windows quality updates** to Yes by default. It can add restarts and much time – fine in production, too slow for the lab (Learn: Windows Autopilot What's new).
 
-**Note:** The classic naming template allows at most 15 characters. {% raw %}`%SERIAL%`{% endraw %} is cut to fit, and Hyper-V serial numbers are long – that's why the lab uses {% raw %}`%RAND:5%`{% endraw %}. Device preparation allows names up to 63 characters (Lab 5.1). The lab templates use no hyphen: in our lab test the profile didn't accept {% raw %}`FIN-%RAND:5%`{% endraw %}, although Learn lists hyphens as allowed.
+**Note:** The classic naming template allows at most 15 characters. {% raw %}`%SERIAL%`{% endraw %} is cut to fit, and Hyper-V serial numbers are long – that's why the lab uses {% raw %}`%RAND:5%`{% endraw %}. Device preparation allows names up to 63 characters (Lab 5.1).
 
 **Note:** If CL3 runs a normal OOBE instead of the Autopilot pages, the profile wasn't **Assigned** when OOBE started. Don't sign in. Wait until the profile is **Assigned**, then press **Shift+F10** and run `shutdown /r /t 0` – OOBE starts over and downloads the profile again. If CL3 already reached the desktop without Autopilot, ask the trainer: the device has to be wiped from Intune (Lab 9.1 shows how), not rolled back.
 
-<!-- Sources: Learn – User-driven Microsoft Entra join tutorial (profile settings), Set up the Enrollment Status Page (settings, phases, diagnostics), Windows Autopilot known issues (user-targeted ESP blocking apps ignored during device ESP), What's new (quality updates default). Profile table pattern from MDDMI Lab 3.4 (tested). Autopilot troubleshooting FAQ (event log path, diagnostics page conditions). Registry key Provisioning\Diagnostics\Autopilot + CloudAssignedTenantDomain = community (Michael Niehaus, Get-AutopilotDiagnostics). Lab test 2026-12-17 (Michael): hyphen in the name template not accepted – conflicts with Learn (letters, numbers, hyphens allowed). VERIFY: exact ESP setting labels; profile name value in that key. -->
+<!-- Sources: Learn – User-driven Microsoft Entra join tutorial (profile settings), Set up the Enrollment Status Page (settings, phases, diagnostics), Windows Autopilot known issues (user-targeted ESP blocking apps ignored during device ESP), What's new (quality updates default). Profile table pattern from MDDMI Lab 3.4 (tested). Autopilot troubleshooting FAQ (event log path, diagnostics page conditions). Registry key Provisioning\Diagnostics\Autopilot + CloudAssignedTenantDomain = community (Michael Niehaus, Get-AutopilotDiagnostics). VERIFY: exact ESP setting labels; profile name value in that key. -->
