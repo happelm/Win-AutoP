@@ -137,6 +137,9 @@ lab:
 ## Deploy CL5
 
 11. Hyper-V Manager: start CL5 and connect. OOBE runs in English (US) and shows your branding on the work account page.
+
+    > **Keyboard in OOBE:** The profile hides the keyboard page and OOBE uses the US layout of the image. On a German keyboard type **@** with **Shift+2**, **Y** and **Z** are swapped, and **-** is on the **ß** key. German only arrives with the language app after the restart.
+
 12. Sign in as User2 (`user2@<your tenant domain>`). In the **Device setup** phase of the ESP, expand **Apps**: `German (Austria) language and region` downloads and installs. This is the longest step – Windows Update delivers the language pack and its features. Use the time to read the note on Learn's limits below.
 13. The device restarts after the app (exit code 3010). The account setup phase and the first sign-in of User2 already run in German.
 14. On CL5, right-click Start → **Terminal**:
