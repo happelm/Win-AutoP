@@ -70,7 +70,9 @@ lab:
     | Language (Region) | German (Austria) |
     | Automatically configure keyboard | Yes |
 
-    There is no name template – in hybrid join the domain join profile names the device. Assign to `Autopilot-Hybrid`.
+    There is no name template – in hybrid join the domain join profile names the device.
+
+    **Assignments** → Included groups → **Add groups** → `Autopilot-Hybrid`. Then **Create**.
 
 11. Devices → Configuration → Create → **Windows 10 and later** → Templates → **Domain Join**. Name `Domain join – Autopilot`:
 
@@ -80,7 +82,7 @@ lab:
     | Domain name | `smart.etc` |
     | Organizational unit | `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` |
 
-    Assign to `Autopilot-Hybrid`.
+    **Assignments** → Included groups → **Add groups** → `Autopilot-Hybrid`. Then **Create**.
 
 12. Wait until CL6 shows profile status **Assigned** in Windows Autopilot → Devices.
 
