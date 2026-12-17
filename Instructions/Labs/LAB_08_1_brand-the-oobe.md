@@ -88,7 +88,7 @@ lab:
 
 ## Part C – Redeploy CL5
 
-10. Intune admin center → Devices → Windows → `AT-xxxxx` (CL5) → **Wipe**. Leave **Retain enrollment state and user account** cleared and confirm. CL5 restarts, resets Windows and comes back to OOBE in English (US) after 15 to 30 minutes – the language pack is gone with the reset. Deploy as User2 as in Lab 4.2. A wipe needs Windows RE: if nothing happens, check `reagentc /info` on CL5 (Lab 9.1).
+10. Intune admin center → Devices → Windows → `ATxxxxx` (CL5) → **Wipe**. Leave **Retain enrollment state and user account** cleared and confirm. CL5 restarts, resets Windows and comes back to OOBE in English (US) after 15 to 30 minutes – the language pack is gone with the reset. Deploy as User2 as in Lab 4.2. A wipe needs Windows RE: if nothing happens, check `reagentc /info` on CL5 (Lab 9.1).
 11. During the **Device setup** phase of the ESP, expand **Apps** – `Autopilot Branding` is listed and blocks until it's done.
 12. After sign-in, compare with your notes from Lab 4.2: wallpaper, Start alignment, search icon, missing Widgets button, no Edge desktop icon, **Settings** → **System** → **About** support info, time zone.
 13. Read the log. The script runs in system context during OOBE, and the log tells you which task did what:

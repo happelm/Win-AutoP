@@ -76,7 +76,7 @@ lab:
 
     | Setting | Value |
     |---|---|
-    | Computer name prefix | `HYB-` |
+    | Computer name prefix | `HYB` |
     | Domain name | `smart.etc` |
     | Organizational unit | `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` |
 
@@ -93,14 +93,14 @@ lab:
     | Where | What you look for |
     |---|---|
     | SRV1 → Event Viewer → Applications and Services Logs → Microsoft → Intune → **ODJConnectorService** → Admin/Operational | the request for CL6 and the blob that was created |
-    | DC1 → ADUC → `OU=Autopilot` | computer object `HYB-…` created by `msaODJ…` |
+    | DC1 → ADUC → `OU=Autopilot` | computer object `HYB…` created by `msaODJ…` |
     | CL6 → `dsregcmd /status` | `DomainJoined : YES`; `AzureAdJoined` becomes YES once Cloud Sync has synced the computer and the hybrid join task ran |
     | Entra admin center → Devices | first the Autopilot object, later a second object *Microsoft Entra hybrid joined* |
 
 ### Checkpoint
 
 - [ ] SRV1 is an active Intune Connector for Active Directory
-- [ ] CL6 is named `HYB-…`, domain joined and in `OU=Autopilot`
+- [ ] CL6 is named `HYB…`, domain joined and in `OU=Autopilot`
 - [ ] `dsregcmd /status` on CL6 shows `AzureAdJoined : YES` (may take until the next sync cycle and sign-in)
 - [ ] You can name where the ODJ blob comes from and why the device needs line of sight to a DC
 

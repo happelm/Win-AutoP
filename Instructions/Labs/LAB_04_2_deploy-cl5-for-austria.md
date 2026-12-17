@@ -40,7 +40,7 @@ lab:
    |---|---|
    | Language (Region) | Operating system default |
    | Automatically configure keyboard | Yes |
-   | Enter a name | {% raw %}`AT-%RAND:5%`{% endraw %} |
+   | Enter a name | {% raw %}`AT%RAND:5%`{% endraw %} |
 
    Assignments → include `Autopilot-Austria`. Create.
 
@@ -128,7 +128,7 @@ lab:
     Get-Content "$env:ProgramData\Smart\Install-DeviceLanguage.log" -Tail 20
     ```
 
-15. Intune admin center → Apps → Windows → `German (Austria) language and region` → **Device install status**: CL5 shows **Installed**. Devices → Windows → `AT-xxxxx`: primary user User2.
+15. Intune admin center → Apps → Windows → `German (Austria) language and region` → **Device install status**: CL5 shows **Installed**. Devices → Windows → `ATxxxxx`: primary user User2.
 
 ## Optional – Let users pick another language
 
@@ -156,7 +156,7 @@ lab:
 
 - [ ] CL5 is registered with group tag `Austria` and member of `Autopilot-Austria`
 - [ ] The ESP blocked on `German (Austria) language and region` and restarted the device
-- [ ] `hostname` returns `AT-` plus five random characters
+- [ ] `hostname` returns `AT` plus five random characters
 - [ ] `Get-SystemPreferredUILanguage` returns `de-DE`, `Get-Culture` returns `de-AT`
 - [ ] The first sign-in of User2 shows a German desktop with the German keyboard
 - [ ] You can explain why the profile setting **Language (Region)** doesn't install German

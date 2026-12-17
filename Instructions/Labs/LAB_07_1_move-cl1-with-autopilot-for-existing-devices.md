@@ -17,7 +17,7 @@ lab:
 
 ## Export the profile as JSON
 
-1. Intune admin center → Windows Autopilot → **Deployment profiles** → Create profile → Windows PC. Name `Autopilot-Existing UD`, same settings as `Autopilot-Finance UD` (Lab 4.1), but name template {% raw %}`EXS-%RAND:5%`{% endraw %}. **Don't assign it** – CL1 gets it through the JSON file.
+1. Intune admin center → Windows Autopilot → **Deployment profiles** → Create profile → Windows PC. Name `Autopilot-Existing UD`, same settings as `Autopilot-Finance UD` (Lab 4.1), but name template {% raw %}`EXS%RAND:5%`{% endraw %}. **Don't assign it** – CL1 gets it through the JSON file.
 2. On SCCM, in an elevated PowerShell, install the modules (NuGet and the gallery may ask for confirmation):
 
    ```powershell
@@ -128,11 +128,11 @@ lab:
 
     VERIFY: whether the JSON file is still there after OOBE.
 
-19. Intune admin center → Devices → Windows: `EXS-xxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
+19. Intune admin center → Devices → Windows: `EXSxxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
 
 ### Checkpoint
 
-- [ ] `hostname` returns `EXS-` plus five random characters
+- [ ] `hostname` returns `EXS` plus five random characters
 - [ ] `dsregcmd /status`: `AzureAdJoined : YES`, `DomainJoined : NO`
 - [ ] CL1 is enrolled in Intune as corporate device with primary user User1
 - [ ] CL1 stays a registered Autopilot device (from Lab 3.2) – after the next reset it runs Autopilot again

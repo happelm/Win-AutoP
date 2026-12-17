@@ -33,7 +33,7 @@ lab:
     |---|---|
     | Group tag | `Sales` |
     | Assigned user | User2's UPN |
-    | Device name | `SAL-CL1` |
+    | Device name | `SALCL1` |
 
 7. Select **Save**, wait a few minutes, then **Refresh**.
 8. Check the result in the Intune admin center → **Devices** → **Windows** → **Enrollment** → **Devices** (Windows Autopilot).
