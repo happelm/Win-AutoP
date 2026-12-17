@@ -9,7 +9,7 @@ lab:
 
 **Estimated time:** 45 minutes
 
-**Goal:** Deploy CL4 with Windows Autopilot device preparation – no hash, no deployment profile, no ESP – let the Company Portal show the remaining setup on the desktop.
+**Goal:** Deploy CL4 with Windows Autopilot device preparation – no hash, no deployment profile, no ESP – and let the Company Portal show the remaining setup on the desktop.
 
 **Why:** Device preparation is Microsoft's newer path: the policy is targeted at the **user**, the device lands in a group during the deployment, and the report shows each app and script in near real time. Its price: OOBE isn't customized unless the device is associated with the tenant.
 
