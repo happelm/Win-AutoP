@@ -65,22 +65,13 @@ lab:
 10. In the command prompt type `powershell`, check that the prompt starts with `PS`, and paste the lines (right-click). Agree to install NuGet if asked.
 11. Sign in with your tenant admin and wait for **1 device imported** – usually one to four minutes. If the sign-in times out, run the last line again.
 12. Close PowerShell and Notepad and **Turn off** CL6 in Hyper-V Manager.
-13. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Devices**. Refresh until CL6 shows up. Check:
-
-    | Column | Expected |
-    |---|---|
-    | Serial number | the serial number of CL6 |
-    | Manufacturer / Model | Microsoft Corporation / Virtual Machine |
-    | Group tag | `Hybrid` |
-    | Profile status | Not assigned |
-
-14. Entra admin center → Groups → New group: security, **Dynamic Device**, name `Autopilot-Hybrid`, rule:
+13. Entra admin center → Groups → New group: security, **Dynamic Device**, name `Autopilot-Hybrid`, rule:
 
    ```text
    (device.devicePhysicalIds -any (_ -eq "[OrderID]:Hybrid"))
    ```
 
-15. Intune admin center → Windows Autopilot → Deployment profiles → Create profile → Windows PC. Name `Autopilot Hybrid UD`:
+14. Intune admin center → Windows Autopilot → Deployment profiles → Create profile → Windows PC. Name `Autopilot Hybrid UD`:
 
     | Setting | Value |
     |---|---|
@@ -96,7 +87,7 @@ lab:
 
     **Assignments** → Included groups → **Add groups** → `Autopilot-Hybrid`. Then **Create**.
 
-16. Devices → Configuration → Create → **Windows 10 and later** → Templates → **Domain Join**. Name `Domain join – Autopilot`:
+15. Devices → Configuration → Create → **Windows 10 and later** → Templates → **Domain Join**. Name `Domain join – Autopilot`:
 
     | Setting | Value |
     |---|---|
@@ -106,13 +97,13 @@ lab:
 
     **Assignments** → Included groups → **Add groups** → `Autopilot-Hybrid`. Then **Create**.
 
-17. Wait until CL6 shows profile status **Assigned** in Windows Autopilot → Devices.
+16. Wait until CL6 shows profile status **Assigned** in Windows Autopilot → Devices.
 
 ## Deploy CL6
 
-18. Start CL6 and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
-19. After the restart, Windows shows the domain sign-in. Sign in as `SMART\User2`.
-20. Trace the blob:
+17. Start CL6 and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
+18. After the restart, Windows shows the domain sign-in. Sign in as `SMART\User2`.
+19. Trace the blob:
 
     | Where | What you look for |
     |---|---|
