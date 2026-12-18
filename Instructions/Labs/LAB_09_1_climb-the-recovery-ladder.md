@@ -32,14 +32,15 @@ lab:
 
 ## Rung 1 – Point-in-time restore
 
-3. Break CL3 a little: set a different desktop background, then in the admin PowerShell create a file on the desktop and disable the print spooler:
+3. Break CL3 a little – in the admin PowerShell create a file on the desktop and disable the print spooler:
 
    ```powershell
    "Created after the restore point: $(Get-Date)" | Set-Content -Path "$env:PUBLIC\Desktop\After-restore-point.txt"
-   Stop-Service Spooler; Set-Service Spooler -StartupType Disabled
+   Stop-Service -Name Spooler -Force
+   Set-Service -Name Spooler -StartupType Disabled
    ```
 4. Settings → System → Recovery → **Advanced startup** → **Restart now**. In WinRE: **Troubleshoot** → **Point-in-time restore** → enter the BitLocker recovery key you noted in *Prepare CL3* → select the latest restore point → **Continue** → **Restore**.
-5. CL3 boots back into Windows. Sign in as User1: the background is the old one, `After-restore-point.txt` is gone and `Get-Service Spooler` shows **Running** again.
+5. CL3 boots back into Windows. Sign in as User1: `After-restore-point.txt` is gone and `Get-Service Spooler` shows **Running** again.
 
 ## Rung 2 – Autopilot Reset
 
@@ -89,7 +90,7 @@ lab:
 
 ### Checkpoint
 
-- [ ] Point-in-time restore brought back the spooler and the old background and removed the newer file
+- [ ] Point-in-time restore brought back the spooler and removed the newer file
 - [ ] After the Autopilot Reset User2 is primary user, Entra device ID unchanged
 - [ ] After the Cloud rebuild CL3 ran Autopilot again and restored User2's settings in OOBE
 - [ ] You can pick the lowest rung – or Fresh Start, Wipe, Retire – for a given situation
