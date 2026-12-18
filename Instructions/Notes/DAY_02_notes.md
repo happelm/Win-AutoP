@@ -111,6 +111,20 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 
 ## 9. Lifecycle
 
+### The recovery ladder
+
+| Rung | What it does | Started by | What remains |
+|---|---|---|---|
+| Quick machine recovery | WinRE fetches a fix from Windows Update when Windows doesn't boot | Automatic after boot failures | Everything |
+| Point-in-time restore (preview) | Rolls the whole PC back to a VSS restore point, at most 72 hours | User or admin in WinRE, BitLocker key needed | State of the restore point |
+| Autopilot Reset | Removes user data, apps and settings, reapplies the configuration | Intune or Ctrl+Win+R | Entra join, enrollment, Wi-Fi |
+| Wipe | Factory reset from the recovery image | Intune | Nothing local |
+| Cloud rebuild | Reinstalls Windows with image and drivers from Windows Update, then OOBE and Autopilot | Settings → System → Recovery → **Rebuild PC**, WinRE, Recovery CSP | Nothing local; settings come back with Windows settings backup and restore |
+
+- Point-in-time restore is Off by default on managed devices; Recovery CSP `PointInTimeRestore` sets frequency and retention in minutes.
+- Cloud rebuild: *Remove & sanitize files* asks the storage hardware for a secure erase (October 2026 non-security update). Starting it with a custom OMA-URI isn't supported yet.
+- Windows settings backup and restore (formerly Windows Backup for Organizations): backup policy *Enable Windows Backup*, backup every eight days or manually; restore page in OOBE needs **Show restore page** = On (tenant setting, applied at enrollment), Entra join and user-driven Autopilot.
+
 ### Autopilot Reset
 
 - Removes personal files, apps and settings and reapplies the original settings. Keeps Entra join, Intune enrollment, Wi-Fi, provisioning packages and SCEP certificates.
@@ -132,7 +146,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 - Self-deploying and pre-provisioned devices: delete the device record before redeploying.
 - Leaving the organization: deregister, remove device association on the device.
 
-Sources: Learn – [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
+Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
 
 ## 10. Troubleshooting
 
