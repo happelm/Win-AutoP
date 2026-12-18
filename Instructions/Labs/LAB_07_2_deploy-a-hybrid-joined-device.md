@@ -48,7 +48,7 @@ lab:
 
    Save. Start menu → Intune Connector for Active Directory → Enrollment tab → **Configure Managed Service Account** → OK.
 
-7. Intune admin center → Intune Connector for Active Directory → Refresh: SRV1 is **Active**, version 6.2501.2000.5 or later.
+7. Intune admin center → Intune Connector for Active Directory → Refresh: SRV1 is **Active**, version 16.1.2000.3 or later.
 
 ## Register CL6 and build the profiles
 
@@ -118,4 +118,4 @@ lab:
 
 **Why Microsoft says no:** Hybrid join adds a domain controller dependency to OOBE, a server role (connector), an OU, sync delays and a second device object. Entra join with Cloud Kerberos trust reaches on-premises file shares without any of it.
 
-<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, copy in Labfiles/HybridJoin from MDDMI-TS Labfiles/Demos). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. -->
+<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, minimum version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, copy in Labfiles/HybridJoin from MDDMI-TS Labfiles/Demos). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. Lab 2026-12-18: connector installed as 16.1.2000.3 (Michael). -->
