@@ -35,7 +35,7 @@ lab:
 3. Break CL3 a little – in the admin PowerShell create a file on the desktop and disable the print spooler:
 
    ```powershell
-   "Created after the restore point: $(Get-Date)" | Set-Content -Path "$env:PUBLIC\Desktop\After-restore-point.txt"
+   Set-Content -Path "$env:PUBLIC\Desktop\After-restore-point.txt" -Value 'Created after the restore point'
    Stop-Service -Name Spooler -Force
    Set-Service -Name Spooler -StartupType Disabled
    ```

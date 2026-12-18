@@ -20,8 +20,8 @@ lab:
    ```powershell
    $vhd = Mount-DiskImage -ImagePath 'C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx' -Access ReadOnly -PassThru
    $win = Get-Disk -Number ($vhd | Get-DiskImage).Number | Get-Partition | Get-Volume |
-       Where-Object { $_.DriveLetter -and (Test-Path "$($_.DriveLetter):\Windows\System32") }
-   New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Files\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
+       Where-Object { $_.DriveLetter -and (Test-Path ('{0}:\Windows\System32' -f $_.DriveLetter)) }
+   New-WindowsImage -CapturePath ('{0}:\' -f $win.DriveLetter) -ImagePath 'C:\Files\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
    Dismount-DiskImage -ImagePath 'C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx'
    Enable-VMIntegrationService -VMName SCCM -Name 'Guest Service Interface'
    Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Software\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
