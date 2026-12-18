@@ -100,13 +100,24 @@ lab:
 
     **Assignments** → Included groups → **Add groups** → `Autopilot-Hybrid`. Then **Create**.
 
-16. Wait until CL6 shows profile status **Assigned** in Windows Autopilot → Devices.
+16. Devices → Configuration → Create → **Windows 10 and later** → Templates → **Custom**. Name `Skip user ESP – Hybrid`, add an OMA-URI setting:
+
+    | Setting | Value |
+    |---|---|
+    | Name | `SkipUserStatusPage` |
+    | OMA-URI | `./Vendor/MSFT/DMClient/Provider/MS DM Server/FirstSyncStatus/SkipUserStatusPage` |
+    | Data type | Boolean |
+    | Value | True |
+
+    **Assignments** → Included groups → **Add groups** → `Autopilot-Hybrid`. Then **Create**.
+
+17. Wait until CL6 shows profile status **Assigned** in Windows Autopilot → Devices.
 
 ## Deploy CL6
 
-17. Start CL6 and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
-18. After the restart, Windows shows the domain sign-in. Sign in as `SMART\User2`.
-19. Trace the blob:
+18. Start CL6 and sign in as **User2** on the work account page. The enrollment status page runs; the device phase waits for the offline domain join blob, applies it and restarts.
+19. After the restart, Windows shows the domain sign-in. Sign in as `SMART\User2`.
+20. Trace the blob:
 
     | Where | What you look for |
     |---|---|
@@ -126,4 +137,4 @@ lab:
 
 **Why Microsoft says no:** Hybrid join adds a domain controller dependency to OOBE, a server role (connector), an OU, sync delays and a second device object. Entra join with Cloud Kerberos trust reaches on-premises file shares without any of it.
 
-<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, minimum version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, copy in Labfiles/HybridJoin from MDDMI-TS Labfiles/Demos). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. Lab 2026-12-18: connector installed as 16.1.2000.3 (Michael). -->
+<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, minimum version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, copy in Labfiles/HybridJoin from MDDMI-TS Labfiles/Demos). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. Lab 2026-12-18: connector installed as 16.1.2000.3 (Michael). User ESP off (Learn – Troubleshooting the Enrollment Status Page, SkipUserStatusPage) because the account setup phase pops up sign-in windows until Cloud Sync device sync completes the hybrid join (Michael lab 2026-12-18). -->
