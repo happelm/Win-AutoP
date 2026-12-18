@@ -82,10 +82,7 @@ lab:
 
    The uninstall command only deletes the tag file: the branding itself can't be undone. That's by design.
 
-8. Take the language pack out, so the redeployment runs faster:
-
-   - Apps → Windows → **German (Austria) language and region** → **Properties** → **Assignments** → Edit → remove the **Required** assignment to `Autopilot-Austria`.
-   - Open `ESP-Austria` from Lab 4.2 → **Properties** → **Settings** → **Block device use until required apps are installed** → **Selected** → remove **German (Austria) language and region**, add `Autopilot Branding`.
+8. Open `ESP-Austria` from Lab 4.2 → **Properties** → **Settings** → **Block device use until required apps are installed** → **Selected** → remove **German (Austria) language and region**, add `Autopilot Branding`.
 
 9. Check the assignment of the app: required for `Autopilot-Austria`. Check in Entra ID that CL5 is still a member of that group (Lab 4.2). Device install status stays empty until CL5 enrolls again.
 
