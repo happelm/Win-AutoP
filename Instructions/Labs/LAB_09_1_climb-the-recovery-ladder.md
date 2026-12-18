@@ -42,7 +42,7 @@ lab:
 
 ## Rung 2 – Autopilot Reset
 
-6. Devices → Windows → CL3 → **…** (More) → **Autopilot Reset** → Yes. On CL3: Settings → Accounts → Access work or school → work account → Info → **Sync**. CL3 restarts into the reset (10–20 minutes).
+6. Devices → Windows → CL3 → **…** (More) → **Autopilot Reset** → Yes. On CL3: Settings → Accounts → Access work or school → work account → Info → **Sync**. When Windows announces a restart in 45 minutes, restart CL3 right away (Start → Power → **Restart**); the reset takes 10–20 minutes.
 7. When the sign-in page appears, sign in as **User2**. Then in Intune: **Primary user** is User2, **Enrolled date** and Entra device ID unchanged.
 
 ## Rung 3 – Cloud rebuild
