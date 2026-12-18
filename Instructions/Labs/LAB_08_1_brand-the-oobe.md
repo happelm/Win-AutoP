@@ -92,7 +92,7 @@ lab:
 
 8. Open `ESP-Austria` from Lab 4.2 → **Properties** → **Settings** → **Block device use until required apps are installed** → **Selected** → remove **German (Austria) language and region**, add `Autopilot Branding`.
 
-9. Check the assignment of the app: required for `Autopilot-Austria`. Check in Entra ID that CL5 is still a member of that group (Lab 4.2). Device install status stays empty until CL5 enrolls again.
+9. Before you wipe, check all three: `ESP-Austria` → **Properties** lists `Autopilot Branding` as blocking app; the app is **Required** for `Autopilot-Austria`; CL5 is still a member of that group in Entra ID. Device install status stays empty until CL5 enrolls again.
 
 ## Part C – Redeploy CL5
 
