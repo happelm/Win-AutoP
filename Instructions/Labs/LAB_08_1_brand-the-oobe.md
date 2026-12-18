@@ -43,6 +43,7 @@ lab:
    |---|---|---|
    | `Set-ABTheme` | Keep the sample wallpaper or replace it in `Assets\` | Wallpaper for every new user |
    | `Set-ABLockScreen` | Sample image | Lock screen image |
+   | `Disable-ABDesktopSpotlight` | Enabled | Spotlight doesn't replace your wallpaper |
    | `Set-ABTimeZone` | `W. Europe Standard Time` | Clock correct before the first sign-in |
    | `Set-ABStartAlignment` | Left | Start button on the left |
    | `Hide-ABWidgets` | Enabled | No Widgets button |
