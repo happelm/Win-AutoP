@@ -20,10 +20,12 @@ lab:
 ## Turn on device sync
 
 1. Entra admin center → Entra Connect → Cloud sync → your configuration → Properties → Basics: enable **device sync** (this course left it off in Lab 0.1).
-2. On DC1, create the service connection point as in SCMI Lab 0.1: download `ConfigureSCP.ps1` from the Learn page *Configure device sync with Microsoft Entra Cloud Sync*, unblock it and run it in an elevated PowerShell with your verified domain and tenant ID (Entra admin center → Overview):
+2. On DC1, open an elevated **Windows PowerShell**, download the lab files and create the service connection point with your verified domain and tenant ID (Entra admin center → Overview):
 
    ```powershell
-   .\ConfigureSCP.ps1 -Domain <your verified tenant domain> -TenantId <your tenant ID>
+   Invoke-WebRequest -Uri 'https://github.com/happelm/Win-AutoP/archive/refs/heads/main.zip' -OutFile "$env:TEMP\Win-AutoP.zip" -UseBasicParsing
+   Expand-Archive -Path "$env:TEMP\Win-AutoP.zip" -DestinationPath 'C:\Win-AutoP' -Force
+   PowerShell.exe -ExecutionPolicy Bypass -File 'C:\Win-AutoP\Win-AutoP-main\Labfiles\HybridJoin\ConfigureSCP.ps1' -Domain <your verified tenant domain> -TenantId <your tenant ID>
    ```
 
 3. **Active Directory Users and Computers** → `OU=Cloud` → New → Organizational Unit `Autopilot`. Its distinguished name is `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` – inside the Cloud Sync scope, so the new computer objects are synced.
@@ -110,4 +112,4 @@ lab:
 
 **Why Microsoft says no:** Hybrid join adds a domain controller dependency to OOBE, a server role (connector), an OU, sync delays and a second device object. Entra join with Cloud Kerberos trust reaches on-premises file shares without any of it.
 
-<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, from SCMI Lab 0.1, tested there). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. -->
+<!-- Sources: Learn – User-driven Microsoft Entra hybrid join tutorial steps 2, 7, 8 (updated connector, msaODJ, ODJConnectorEnrollmentWizard.exe.config OrganizationalUnitsUsedForOfflineDomainJoin, Configure Managed Service Account, version 6.2501.2000.5, ODJConnectorService event log, Skip AD connectivity check, domain join profile); Configure device sync with Entra Cloud Sync (ConfigureSCP.ps1, copy in Labfiles/HybridJoin from MDDMI-TS Labfiles/Demos). Pod clients have network + DNS to DC1 (Michael 2026-12-08). VERIFY: exact profile label "Skip AD connectivity check"; whether ESP shows a sign-in as SMART\User2 or continues automatically after the ODJ restart. -->
