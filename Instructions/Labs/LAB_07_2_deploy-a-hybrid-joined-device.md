@@ -28,7 +28,13 @@ lab:
    PowerShell.exe -ExecutionPolicy Bypass -File 'C:\Win-AutoP\Win-AutoP-main\Labfiles\HybridJoin\ConfigureSCP.ps1' -Domain <your verified tenant domain> -TenantId <your tenant ID>
    ```
 
-3. **Active Directory Users and Computers** → `OU=Cloud` → New → Organizational Unit `Autopilot`. Its distinguished name is `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` – inside the Cloud Sync scope, so the new computer objects are synced.
+3. In the same PowerShell, create the OU `Autopilot` under `OU=Cloud`:
+
+   ```powershell
+   New-ADOrganizationalUnit -Name 'Autopilot' -Path 'OU=Cloud,DC=smart,DC=etc'
+   ```
+
+   Its distinguished name is `OU=Autopilot,OU=Cloud,DC=smart,DC=etc` – inside the Cloud Sync scope, so the new computer objects are synced.
 
 ## Install the Intune Connector for Active Directory
 
