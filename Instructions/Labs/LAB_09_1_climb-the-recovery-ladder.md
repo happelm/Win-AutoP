@@ -78,7 +78,7 @@ lab:
 | Leaver to new hire | **Autopilot Reset** – keeps Entra join and enrollment |
 | Windows damaged, no stick | **Cloud rebuild** – image and drivers from Windows Update, then Autopilot |
 | Slow, full of OEM tools, same user | **Fresh Start** (optionally keep user data) |
-| Sold or end of lease | **Wipe** (the protected option overwrites free space), then deregister in Windows Autopilot – sanitize only where a policy requires a hardware erase |
+| Sold or end of lease | **Wipe** (the protected option overwrites free space), then deregister in Windows Autopilot<br>**or Sanitize** (Cloud rebuild → *Remove & sanitize files*, or `DataSanitization.exe` in WinRE) where a policy requires a hardware erase |
 | Personal device | **Retire** |
 | Hybrid joined device | **Wipe** – Autopilot Reset doesn't support hybrid joined devices |
 
