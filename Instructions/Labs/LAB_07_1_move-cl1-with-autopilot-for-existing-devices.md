@@ -48,15 +48,13 @@ lab:
 
    ```powershell
    Connect-MgGraph -Scopes 'DeviceManagementServiceConfig.ReadWrite.All', 'Device.ReadWrite.All', 'DeviceManagementManagedDevices.ReadWrite.All', 'Domain.ReadWrite.All', 'Group.ReadWrite.All', 'GroupMember.ReadWrite.All', 'User.Read' -NoWelcome
-   New-Item -ItemType Directory -Path 'C:\Sources\Autopilot\Existing' -Force | Out-Null
+   New-Item -ItemType Directory -Path 'C:\Software\Autopilot\Existing' -Force | Out-Null
    Get-AutopilotProfile | Where-Object displayName -eq 'Autopilot Existing UD' |
        ConvertTo-AutopilotConfigurationJSON |
-       Set-Content -Encoding Ascii -Path 'C:\Sources\Autopilot\Existing\AutopilotConfigurationFile.json'
+       Set-Content -Encoding Ascii -Path 'C:\Software\Autopilot\Existing\AutopilotConfigurationFile.json'
    ```
 
 4. Open the file in Notepad. Find `CloudAssignedTenantDomain`, `CloudAssignedDeviceName` and `CloudAssignedOobeConfig`. The file name must stay exactly `AutopilotConfigurationFile.json`.
-
-   VERIFY: source share of the pod (`C:\Sources` shared as `\\SCCM\Sources`).
 
 ## Import the Windows 11 image
 
@@ -69,19 +67,19 @@ lab:
    New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Files\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
    Dismount-DiskImage -ImagePath 'C:\Files\<name>.vhdx'
    Enable-VMIntegrationService -VMName SCCM -Name 'Guest Service Interface'
-   Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Sources\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
+   Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Software\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
    ```
 
    Capture and copy take 15–30 minutes – go on with step 7 and the package on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
 
-6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Sources\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
+6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
 7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
 
    > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in step 15 does.
 
 ## Build the package and the task sequence
 
-8. ConfigMgr console → Software Library → Application Management → **Packages** → Create Package. Name `Autopilot profile – Existing`, **This package contains source files**, source folder `\\SCCM\Sources\Autopilot\Existing`. Next → **Do not create a program**. Finish, then **Distribute Content** to the distribution point.
+8. ConfigMgr console → Software Library → Application Management → **Packages** → Create Package. Name `Autopilot profile – Existing`, **This package contains source files**, source folder `\\SCCM\Software$\Autopilot\Existing`. Next → **Do not create a program**. Finish, then **Distribute Content** to the distribution point.
 9. Software Library → Operating Systems → **Task Sequences** → Create Task Sequence → **Deploy Windows Autopilot for existing devices**:
 
    | Page | Setting | Value |
@@ -162,4 +160,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). VERIFY: VHDX file name; pod source share; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). VERIFY: VHDX file name; JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
