@@ -50,7 +50,7 @@ lab:
 
 7. Intune admin center → Intune Connector for Active Directory → Refresh: SRV1 is **Active**, version 16.1.2000.3 or later.
 
-## Register CL6 and build the profiles
+## Register CL6
 
 8. Hyper-V Manager: start CL6. At the first OOBE page (region) press **Shift+F10**. In the command prompt type `notepad` and press Enter.
 9. On the lab host, copy the four lines below. In the CL6 window, use the Hyper-V menu **Clipboard → Type clipboard text** to type them into Notepad. CL6 runs English (US), so the keyboard in OOBE is US – check the lines for swapped characters (`-`, `;` or quotes), then copy them from Notepad.
@@ -65,11 +65,13 @@ lab:
 10. In the command prompt type `powershell`, check that the prompt starts with `PS`, and paste the lines (right-click). Agree to install NuGet if asked.
 11. Sign in with your tenant admin and wait for **1 device imported** – usually one to four minutes. If the sign-in times out, run the last line again.
 12. Close PowerShell and Notepad and **Turn off** CL6 in Hyper-V Manager.
+## Build the profiles
+
 13. Entra admin center → Groups → New group: security, **Dynamic Device**, name `Autopilot-Hybrid`, rule:
 
-   ```text
-   (device.devicePhysicalIds -any (_ -eq "[OrderID]:Hybrid"))
-   ```
+    ```text
+    (device.devicePhysicalIds -any (_ -eq "[OrderID]:Hybrid"))
+    ```
 
 14. Intune admin center → Windows Autopilot → Deployment profiles → Create profile → Windows PC. Name `Autopilot Hybrid UD`:
 
