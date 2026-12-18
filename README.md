@@ -32,7 +32,7 @@ By the end of Day 2 CL1 has left ConfigMgr as an Entra joined Autopilot device, 
 | 8.1 | [Brand the OOBE](Instructions/Labs/LAB_08_1_brand-the-oobe.md) | 45 min |
 | 8.2 | [Run the Autopilot companion](Instructions/Labs/LAB_08_2_run-the-autopilot-companion.md) | 20 min |
 | 9.1 | [Climb the recovery ladder](Instructions/Labs/LAB_09_1_climb-the-recovery-ladder.md) (draft) | 90 min |
-| 10.1 | [Read the logs on a broken device](Instructions/Labs/LAB_10_1_read-the-logs-on-a-broken-device.md) (draft) | 45 min |
+| 10.1 | [Read the logs on a broken device](Instructions/Labs/LAB_10_1_read-the-logs-on-a-broken-device.md) | 45 min |
 
 ### Trainer demos
 
