@@ -29,7 +29,7 @@ lab:
    Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Software\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
    ```
 
-   Capture and copy take 15–30 minutes – go on with the profile export on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
+   Capture and copy take 15–30 minutes – go on with the profile export, the package and the boot image on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
 
 ## Export the profile as JSON
 
@@ -72,16 +72,17 @@ lab:
 
 5. Open the file in Notepad. Find `CloudAssignedTenantDomain`, `CloudAssignedDeviceName` and `CloudAssignedOobeConfig`. The file name must stay exactly `AutopilotConfigurationFile.json`.
 
-## Import the Windows 11 image
+## Build the package and distribute the boot image
 
-6. When `Copy-VMFile` has finished: ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
-7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
+6. ConfigMgr console → Software Library → Application Management → **Packages** → Create Package. Name `Autopilot profile – Existing`, **This package contains source files**, source folder `\\SCCM\Software$\Autopilot\Existing`. Next → **Do not create a program**. Finish, then **Distribute Content** to the distribution point.
+7. Software Library → Operating Systems → **Boot Images** → the x64 boot image → **Distribute Content** to the distribution point. The pod's boot image isn't distributed yet.
 
-   > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in *Run it* does.
+## Import the image and build the task sequence
 
-## Build the package and the task sequence
+8. When `Copy-VMFile` has finished: Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
 
-8. ConfigMgr console → Software Library → Application Management → **Packages** → Create Package. Name `Autopilot profile – Existing`, **This package contains source files**, source folder `\\SCCM\Software$\Autopilot\Existing`. Next → **Do not create a program**. Finish, then **Distribute Content** to the distribution point.
+   > **While the content distributes:** Go on with the task sequence. The wizard only needs the objects, not finished distribution – the deployment in *Run it* does.
+
 9. Software Library → Operating Systems → **Task Sequences** → Create Task Sequence → **Deploy Windows Autopilot for existing devices**:
 
    | Page | Setting | Value |
