@@ -35,8 +35,7 @@ By the end of Day 2 CL1 has left ConfigMgr as an Entra joined Autopilot device, 
 | 8.1 | [Brand the OOBE](Instructions/Labs/LAB_08_1_brand-the-oobe.html) | 45 min |
 | 8.2 | [Run the Autopilot companion](Instructions/Labs/LAB_08_2_run-the-autopilot-companion.html) | 20 min |
 | 9.1 | [Climb the recovery ladder](Instructions/Labs/LAB_09_1_climb-the-recovery-ladder.html) (draft) | 90 min |
-| 10.1 | [Break and fix](Instructions/Labs/LAB_10_1_break-and-fix.html) (draft) | 45 min |
-| 10.2 | [Leave no trace](Instructions/Labs/LAB_10_2_leave-no-trace.html) (draft) | 20 min |
+| 10.1 | [Read the logs on a broken device](Instructions/Labs/LAB_10_1_read-the-logs-on-a-broken-device.html) (draft) | 60 min |
 
 ### Trainer demos
 
@@ -76,7 +75,7 @@ One isolated pod and one Microsoft 365 E3 or E5 tenant per participant – nothi
 | SRV1 | Windows Server, domain joined | Cloud Sync agent (Lab 0.1), Intune Connector for AD (Lab 7.2) |
 | CL1 | Windows 11, domain joined, ConfigMgr client | Not hybrid joined, not in Intune – moved to Autopilot on Day 2 |
 | CL3 / CL4 | Windows 11, no domain | In OOBE – your Autopilot devices |
-| CL5 / CL6 | Windows 11 English (US), no domain | In OOBE – CL5 for the Austria deployment (Lab 4.2), CL6 for the hybrid join (Lab 7.2) or as spare device (Lab 10.1) |
+| CL5 / CL6 | Windows 11 English (US), no domain | In OOBE – CL5 for the Austria deployment (Lab 4.2), CL6 for the hybrid join (Lab 7.2) |
 | Tenant | Microsoft 365 E3 or E5 | Your tenant admin account from your lab hoster |
 
 ### Accounts

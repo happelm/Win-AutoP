@@ -127,6 +127,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 ### Autopilot Reset
 
 - Removes personal files, apps and settings and reapplies the original settings. Keeps Entra join, Intune enrollment, Wi-Fi, provisioning packages and SCEP certificates.
+- Under the hood a push-button reset: Windows is rebuilt from the WinSxS store, user data and non-Microsoft apps are removed – about as slow as a wipe.
 - Entra joined devices only – hybrid joined devices need a wipe.
 - Needs Windows RE: `reagentc /enable` – otherwise `0x80070032`.
 - Required apps aren't tracked on the ESP after a reset – they install after sign-in.
@@ -145,7 +146,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 - Self-deploying and pre-provisioned devices: delete the device record before redeploying.
 - Leaving the organization: deregister, remove device association on the device.
 
-Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [How push-button reset features work](https://learn.microsoft.com/windows-hardware/manufacture/desktop/how-push-button-reset-features-work) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
+Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [How push-button reset features work](https://learn.microsoft.com/windows-hardware/manufacture/desktop/how-push-button-reset-features-work) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association)
 
 ## 10. Troubleshooting
 
@@ -167,7 +168,7 @@ Sources: Learn – [Windows device recovery framework](https://learn.microsoft.c
 | Event logs | ModernDeployment-Diagnostics-Provider/Autopilot, DeviceManagement-Enterprise-Diagnostics-Provider/Admin, Provisioning-Diagnostics-Provider/Admin, User Device Registration/Admin |
 | Registry | `HKLM\SOFTWARE\Microsoft\Provisioning\Diagnostics\Autopilot` (profile) |
 
-- `Get-AutopilotDiagnostics` (community script, PowerShell Gallery) reads a CAB on any device.
+- `Get-AutopilotDiagnostics` (community script, PowerShell Gallery) reads a CAB on any device; `Get-AutopilotDiagnosticsCommunity` (Andrew Taylor) builds on it and also shows ESP apps and policies.
 
 ### Error codes and symptoms
 
@@ -184,11 +185,14 @@ Sources: Learn – [Windows device recovery framework](https://learn.microsoft.c
 | CSV import fails | File edited in Excel |
 | VM hangs at *Preparing your device for mobile management* | Less than 2 vCPUs or 4 GB RAM |
 
-### Leave no trace
+### Community scripts in OOBE (Shift+F10)
 
-1. Delete the Intune device records.
-2. Windows Autopilot devices: **Unassign user** where offered, then delete the registrations, **Sync**.
-3. Don't delete Entra joined device objects by hand after a deregistration. Hybrid objects leave Entra once the AD computer is deleted and synced.
-4. Delete corporate identifiers, AD computer objects and old ConfigMgr records.
+| Script | Shows |
+|---|---|
+| `Get-AutopilotDiagnosticsCommunity` (Andrew Taylor) | Autopilot profile, ESP tracking of apps and policies with status |
+| `Get-IntuneManagementExtensionDiagnostics` (Petri Paavola) | IME timeline of Win32 apps and scripts with exit codes; `-ShowLogViewerUI` = log viewer without CMTrace |
 
-Sources: Learn – [Windows Autopilot troubleshooting FAQ](https://learn.microsoft.com/autopilot/troubleshooting-faq) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues) · [Troubleshoot the Enrollment Status Page](https://learn.microsoft.com/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp) · [Collect diagnostics from a Windows device](https://learn.microsoft.com/intune/device-management/actions/collect-diagnostics) · [Collect MDM logs](https://learn.microsoft.com/windows/client-management/mdm-collect-logs) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
+- Load both with `Save-Script -Name … -Repository PSGallery -Path C:\ProgramData\Troubleshoot -Force` after `Set-ExecutionPolicy -Scope Process Bypass` and the NuGet provider.
+- Exit code 0 plus *not detected* = the detection rule is wrong, not the app.
+
+Sources: Learn – [Step by step tutorial for Windows Autopilot Reset](https://learn.microsoft.com/autopilot/tutorial/reset/autopilot-reset-overview#how-windows-autopilot-reset-works) · [Windows Autopilot troubleshooting FAQ](https://learn.microsoft.com/autopilot/troubleshooting-faq) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues) · [Troubleshoot the Enrollment Status Page](https://learn.microsoft.com/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp) · [Collect diagnostics from a Windows device](https://learn.microsoft.com/intune/device-management/actions/collect-diagnostics) · [Collect MDM logs](https://learn.microsoft.com/windows/client-management/mdm-collect-logs)

@@ -132,7 +132,7 @@ lab:
 
 </details>
 
-**Note:** CL1 left the domain, but its computer object in `OU=Cloud` and its ConfigMgr record stay. Clean them up in Lab 10.2.
+**Note:** CL1 left the domain, but its computer object in `OU=Cloud` and its ConfigMgr record stay.
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
