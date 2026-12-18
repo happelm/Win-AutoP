@@ -26,7 +26,7 @@ lab:
 
    **Windows RE status** must be **Enabled** – every rung in this lab runs in WinRE. If it shows Disabled, run `reagentc.exe /enable`. `vssadmin` lists at least one shadow copy: a restore point from the policy of Lab 6.0. Settings → System → Recovery → **Point-in-time restore** → **View or edit** shows it with date and time.
 
-2. Intune admin center → Devices → Windows → CL3 (`FIN-…`): note **Primary user**, **Enrolled date** and the Entra device ID. Under **Recovery keys** you find the BitLocker recovery key – you need it in step 4.
+2. Intune admin center → Devices → Windows → CL3 (`FIN-…`): note **Primary user**, **Enrolled date** and the Entra device ID. Under **Recovery keys** you find the BitLocker recovery key – you need it for the restore in Rung 1.
 
 ## Rung 1 – Point-in-time restore
 
@@ -35,7 +35,7 @@ lab:
    ```powershell
    Stop-Service Spooler; Set-Service Spooler -StartupType Disabled
    ```
-4. Settings → System → Recovery → **Advanced startup** → **Restart now**. In WinRE: **Troubleshoot** → **Point-in-time restore** → enter the BitLocker recovery key from step 2 → select the latest restore point → **Continue** → **Restore**.
+4. Settings → System → Recovery → **Advanced startup** → **Restart now**. In WinRE: **Troubleshoot** → **Point-in-time restore** → enter the BitLocker recovery key you noted in *Prepare CL3* → select the latest restore point → **Continue** → **Restore**.
 5. CL3 boots back into Windows. Sign in as User1: the background is the old one, `After-restore-point.txt` is gone and `Get-Service Spooler` shows **Running** again.
 
 ## Rung 2 – Autopilot Reset
@@ -48,7 +48,7 @@ lab:
 8. On CL3 as User2: switch on dark mode (Settings → Personalization → Colors → **Dark**) and pick a background. Search Start for **Windows Backup** → **Back up**. Wait until the backup is done.
 9. Settings → System → Recovery → **Rebuild this PC** → **Rebuild PC**, confirm with your tenant admin. In WinRE Cloud rebuild connects to the network and prepares. Choose **Remove files**, check build, edition and language, then **Continue**.
 
-   > **While you wait (45–60 minutes):** Fill in the table in step 12. Don't turn off the VM.
+   > **While you wait (45–60 minutes):** Fill in the table in *Decide*. Don't turn off the VM.
 
 10. CL3 comes back in OOBE and runs Autopilot with the `Finance` profile. Sign in as User2. On the restore page select the backup of CL3 → **Continue**.
 11. On the desktop: dark mode and background are back. Settings → Accounts → **Windows backup** → **Restore summary** lists what came back. Intune: CL3 has a new **Enrolled date**, same device name pattern `FIN-…`.

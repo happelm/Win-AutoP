@@ -15,7 +15,7 @@ lab:
 
 ## Register CL5 with group tag Austria
 
-1. Register CL5 from OOBE exactly as CL3 in [Lab 3.1](LAB_03_1_register-cl3-from-oobe.html) steps 1 to 5, but with group tag `Austria`. CL5 runs English (US), so the keyboard in OOBE is US – check the pasted lines for swapped characters again.
+1. Register CL5 from OOBE exactly as CL3 in [Lab 3.1](LAB_03_1_register-cl3-from-oobe.html), section *Upload the hardware hash*, but with group tag `Austria`. CL5 runs English (US), so the keyboard in OOBE is US – check the pasted lines for swapped characters again.
 
    ```powershell
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force

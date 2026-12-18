@@ -48,7 +48,7 @@ lab:
 6. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Devices** → **Import** → select the CSV → **Import**. Importing can take several minutes – the portal shows a notification when it's done.
 7. Select **Sync**, then **Refresh** until CL1 appears. A second sync within 10 minutes returns an error – wait instead. CL1 is listed with its serial number, group tag `Existing` and profile status **Not assigned**.
 
-> **While you wait:** Look at the table in step 5 again. In production, which rows would you keep in one file? Who in your organization owns the step "clean the CSV" – and how do you make sure nobody opens it in Excel?
+> **While you wait:** Look at the table in *Export the report* again. In production, which rows would you keep in one file? Who in your organization owns the step "clean the CSV" – and how do you make sure nobody opens it in Excel?
 
 ### Checkpoint
 

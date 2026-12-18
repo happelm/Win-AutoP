@@ -70,12 +70,12 @@ lab:
    Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Software\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
    ```
 
-   Capture and copy take 15–30 minutes – go on with step 7 and the package on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
+   Capture and copy take 15–30 minutes – go on with the boot image check and the package on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
 
 6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
 7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
 
-   > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in step 15 does.
+   > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in *Run it* does.
 
 ## Build the package and the task sequence
 
@@ -86,7 +86,7 @@ lab:
    |---|---|---|
    | Task sequence information | Name | `Autopilot for existing devices – Existing` |
    | Task sequence information | Boot image | the x64 boot image of the site |
-   | Install Windows | Image package | `Windows 11 Enterprise` (step 6) |
+   | Install Windows | Image package | `Windows 11 Enterprise` (imported above) |
    | Install Windows | Image index | 1 |
    | Install Windows | Partition and format the target computer | selected |
    | Install Windows | Configure task sequence for use with BitLocker | **not** selected |
