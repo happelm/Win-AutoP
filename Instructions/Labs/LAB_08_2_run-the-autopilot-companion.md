@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 20 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Register the companion page in your tenant, find CL1 by serial number and change its group tag, assigned user and device name.
 
 **Why:** Service desks and staging benches change Autopilot properties all day. The companion does it with the technician's own account, so Intune RBAC and the audit log apply, and nobody needs the full admin center.

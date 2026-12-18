@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 75 minutes · *optional*
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Deploy CL6 user-driven with Microsoft Entra hybrid join – to see every moving part, not to recommend it.
 
 **Why:** Microsoft recommends Microsoft Entra join for new devices, also with Autopilot. Many customers still ask for hybrid join. After this lab you can show them what it costs: a connector, an OU, a domain join profile, device sync and line of sight to a domain controller.

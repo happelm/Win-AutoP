@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 45 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Build an AutopilotBranding 4.x package with your own choice of tasks, deliver it as a blocking app in the ESP and redeploy CL5, so that the first desktop already looks like your company.
 
 **Why:** Autopilot itself only hides OOBE pages and names the device. Everything users see on their first desktop – wallpaper, Start and taskbar, removed consumer apps, time zone, OEM support info – comes from what runs during the ESP. Michael Niehaus' AutopilotBranding (community, MIT license) bundles about 40 such tweaks. Since version 4.0 it's a PowerShell module with a JSON project, a builder UI and a headless builder that produces the `.intunewin` file.

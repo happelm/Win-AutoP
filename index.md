@@ -29,11 +29,11 @@ By the end of Day 2 CL1 has left ConfigMgr as an Entra joined Autopilot device, 
 
 | Lab | Title | Time |
 |---|---|---|
-| 6.0 | [Prepare the image and CL3](Instructions/Labs/LAB_06_0_prepare-the-image-and-cl3.html) (draft) | 20 min |
-| 7.1 | [Move CL1 with Autopilot for existing devices](Instructions/Labs/LAB_07_1_move-cl1-with-autopilot-for-existing-devices.html) (draft) | 75 min |
-| 7.2 | [Deploy a hybrid joined device](Instructions/Labs/LAB_07_2_deploy-a-hybrid-joined-device.html) (draft) | 75 min (optional) |
-| 8.1 | [Brand the OOBE](Instructions/Labs/LAB_08_1_brand-the-oobe.html) (draft) | 45 min |
-| 8.2 | [Run the Autopilot companion](Instructions/Labs/LAB_08_2_run-the-autopilot-companion.html) (draft) | 20 min |
+| 6.0 | [Prepare the image and CL3](Instructions/Labs/LAB_06_0_prepare-the-image-and-cl3.html) | 20 min |
+| 7.1 | [Move CL1 with Autopilot for existing devices](Instructions/Labs/LAB_07_1_move-cl1-with-autopilot-for-existing-devices.html) | 75 min |
+| 7.2 | [Deploy a hybrid joined device](Instructions/Labs/LAB_07_2_deploy-a-hybrid-joined-device.html) | 75 min (optional) |
+| 8.1 | [Brand the OOBE](Instructions/Labs/LAB_08_1_brand-the-oobe.html) | 45 min |
+| 8.2 | [Run the Autopilot companion](Instructions/Labs/LAB_08_2_run-the-autopilot-companion.html) | 20 min |
 | 9.1 | [Climb the recovery ladder](Instructions/Labs/LAB_09_1_climb-the-recovery-ladder.html) (draft) | 90 min |
 | 10.1 | [Break and fix](Instructions/Labs/LAB_10_1_break-and-fix.html) (draft) | 45 min |
 | 10.2 | [Leave no trace](Instructions/Labs/LAB_10_2_leave-no-trace.html) (draft) | 20 min |

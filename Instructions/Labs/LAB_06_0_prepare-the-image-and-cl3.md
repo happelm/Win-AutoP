@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 20 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Start the Windows 11 image capture for Lab 7.1 and switch on point-in-time restore and the restore page for CL3 that Lab 9.1 needs.
 
 ## Start the image capture

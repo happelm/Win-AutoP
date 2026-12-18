@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 75 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Reinstall CL1 with a ConfigMgr task sequence that drops an Autopilot profile JSON, so it comes back as Entra joined, Intune-managed device for User1.
 
 **Why:** This is the wipe-and-load path from a domain-joined ConfigMgr client to a cloud-native device – one task sequence, no USB stick, no hash needed beforehand.
