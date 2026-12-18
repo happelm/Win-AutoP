@@ -64,7 +64,7 @@ lab:
 ## Import the image and build the task sequence
 
 7. Check on the lab host that `Copy-VMFile` from Lab 6.0 has finished. Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Skip the pre-cache settings (leave them empty). Name `Windows 11 Enterprise`. Finish.
-8. Select `Windows 11 Enterprise` → **Distribute Content** → add the distribution point → Finish. Don't skip this – the deployment in *Run it* doesn't offer to distribute missing content.
+8. Select `Windows 11 Enterprise` → **Distribute Content** → add the distribution point → Finish.
 
    > **While the content distributes:** Go on with the task sequence. The wizard only needs the objects, not finished distribution – the deployment in *Run it* does.
 
