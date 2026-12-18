@@ -98,6 +98,7 @@ title: 'Autopilot companion'
     <video id="video" playsinline muted></video>
     <p class="hint">Point the camera at the label. Labels carry several barcodes – tap the serial number below.</p>
     <div class="chips" id="chips"></div>
+    <p class="hint" id="scanDiag"></p>
     <div class="actions" style="margin-top:0"><button id="scanStop">Stop camera</button></div>
   </div>
   <div class="stage">
@@ -270,18 +271,18 @@ title: 'Autopilot companion'
   // Native BarcodeDetector where the platform has it (Chrome on Android, macOS, ChromeOS);
   // elsewhere (Windows, iOS) the MIT-licensed ZXing-based ponyfill from jsDelivr.
   var FORMATS = ['code_128', 'code_39', 'code_93', 'data_matrix', 'qr_code', 'ean_13', 'upc_a'];
-  var stream = null, timer = null, seen = {}, detector = null;
+  var stream = null, timer = null, seen = {}, detector = null, engine = '';
 
   async function getDetector() {
     if (detector) return detector;
     if ('BarcodeDetector' in window) {
       try {
         var fm = await window.BarcodeDetector.getSupportedFormats();
-        if (fm && fm.indexOf('code_128') >= 0) { detector = new window.BarcodeDetector({ formats: FORMATS.filter(function (f) { return fm.indexOf(f) >= 0; }) }); return detector; }
+        if (fm && fm.indexOf('code_128') >= 0) { detector = new window.BarcodeDetector({ formats: FORMATS.filter(function (f) { return fm.indexOf(f) >= 0; }) }); engine = 'native BarcodeDetector'; return detector; }
       } catch (e) {}
     }
     var mod = await import('https://fastly.jsdelivr.net/npm/barcode-detector@3.2.5/dist/es/ponyfill.js');
-    detector = new mod.BarcodeDetector({ formats: FORMATS });
+    detector = new mod.BarcodeDetector({ formats: FORMATS }); engine = 'ZXing (WebAssembly)';
     return detector;
   }
 
@@ -293,11 +294,12 @@ title: 'Autopilot companion'
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
       var v = $('video'); v.srcObject = stream; await v.play();
       seen = {}; $('chips').innerHTML = ''; show('scanBox', true); setMsg($('findMsg'), '');
-      var busy = false;
+      var busy = false, frames = 0, lastErr = '';
+      var diag = function () { $('scanDiag').textContent = 'Engine: ' + engine + ' · camera ' + v.videoWidth + '×' + v.videoHeight + ' · frames checked: ' + frames + (lastErr ? ' · last error: ' + lastErr : ''); };
       timer = setInterval(async function () {
         if (busy || v.readyState < 2) return; busy = true;
         try {
-          var codes = await det.detect(v);
+          var codes = await det.detect(v); frames++;
           codes.forEach(function (c) {
             var val = String(c.rawValue || '').trim();
             if (!val || seen[val]) return; seen[val] = true;
@@ -305,7 +307,7 @@ title: 'Autopilot companion'
             var b = document.createElement('button'); b.className = 'chip'; b.textContent = val; b.title = c.format; b.dataset.val = val;
             $('chips').appendChild(b);
           });
-        } catch (e) {} finally { busy = false; }
+        } catch (e) { lastErr = e && e.message ? e.message : String(e); } finally { busy = false; if (frames % 4 === 0 || lastErr) diag(); }
       }, 250);
     } catch (e) { stopScan(); setMsg($('findMsg'), 'Camera or scanner failed – ' + e.message, 'err'); }
   }
