@@ -126,11 +126,13 @@ lab:
     | CL6 → `dsregcmd /status` | `DomainJoined : YES`; `AzureAdJoined` becomes YES once Cloud Sync has synced the computer and the hybrid join task ran |
     | Entra admin center → Devices | first the Autopilot object, later a second object *Microsoft Entra hybrid joined* |
 
+21. About 10 minutes after the first sign-in the hybrid join is complete. Sign out and sign in again as `SMART\User2`: `dsregcmd /status` shows `AzureAdJoined : YES` and `AzureAdPrt : YES`, and Microsoft 365 in Edge opens without a sign-in prompt.
+
 ### Checkpoint
 
 - [ ] SRV1 is an active Intune Connector for Active Directory
 - [ ] CL6 is named `HYB-…`, domain joined and in `OU=Autopilot`
-- [ ] `dsregcmd /status` on CL6 shows `AzureAdJoined : YES` (may take until the next sync cycle and sign-in)
+- [ ] `dsregcmd /status` on CL6 shows `AzureAdJoined : YES` and single sign-on works after a new sign-in
 - [ ] You can name where the ODJ blob comes from and why the device needs line of sight to a DC
 
 **Note:** The Intune Connector for Active Directory runs as a managed service account and by default may only create computers in the **Computers** container. Each OU must be listed in the config file and confirmed with **Configure Managed Service Account**. Connector versions older than 6.2501.2000.5 can no longer process requests.
