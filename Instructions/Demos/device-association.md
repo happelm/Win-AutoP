@@ -28,6 +28,7 @@ title: 'Demo – Device association'
 5. Intune admin center → Devices → Enrollment → **Device association** → Devices → Add: upload the CSV (one device per CSV), enter a unique **Associated device name**, optionally assign the policy directly to the device.
 6. Boot the device into OOBE: no *personal or work* page (Pro too), no language/EULA/privacy pages, user signs in, name from the template.
 7. Show the status in Devices → Enrollment → Device association → **Devices** and the deployment in the device preparation report.
-8. To end: remove the association on the device with the PowerShell script from Learn – a reset alone doesn't remove it.
+8. Mention: instead of the CSV export, the community web app [Autopilot QR](https://autopilotqr.app/) scans the device preparation QR code in OOBE and pre-associates the device in Intune (community, not tested in this course).
+9. To end: remove the association on the device with the PowerShell script from Learn – a reset alone doesn't remove it.
 
 <!-- Sources: Learn – Device association overview, requirements, how-to (KB5120998, 24H2/25H2, TPM 2.0 physical only, endpoints, OOBE settings, Personal/Work page hidden incl. Pro, one device per CSV, removal script); What's new in Intune 2026-12 (unique associated device name, device-targeted policy, monitoring blade); Learn – Configure the desktop onboarding experience in Company Portal. VERIFY: exact field label "Associated device name" and the setting labels in the policy UI. -->
