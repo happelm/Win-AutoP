@@ -32,9 +32,10 @@ lab:
 
 ## Rung 1 – Point-in-time restore
 
-3. Break CL3 a little: create `Desktop\After-restore-point.txt`, set a different desktop background, and in the admin PowerShell disable the print spooler:
+3. Break CL3 a little: set a different desktop background, then in the admin PowerShell create a file on the desktop and disable the print spooler:
 
    ```powershell
+   "Created after the restore point: $(Get-Date)" | Set-Content -Path "$env:PUBLIC\Desktop\After-restore-point.txt"
    Stop-Service Spooler; Set-Service Spooler -StartupType Disabled
    ```
 4. Settings → System → Recovery → **Advanced startup** → **Restart now**. In WinRE: **Troubleshoot** → **Point-in-time restore** → enter the BitLocker recovery key you noted in *Prepare CL3* → select the latest restore point → **Continue** → **Restore**.
