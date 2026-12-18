@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1690 1245" width="1690" height="1245">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#243A5E"/></marker></defs>
+<rect width="1690" height="1245" fill="#FFFFFF"/>
+<text x="30" y="41.7" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" fill="#243A5E" text-anchor="start">Which recovery action? – decision path</text>
+<rect x="30" y="62" width="230" height="60" rx="28" fill="#0078D4" stroke="#0078D4" stroke-width="1.5"/>
+<text x="145.0" y="88.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Device has a problem</text>
+<text x="145.0" y="103.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">or changes hands</text>
+<path d="M44,160 H246 L260,190.0 L246,220 H44 L30,190.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="145.0" y="186.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Device leaves</text>
+<text x="145.0" y="201.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">the organization?</text>
+<path d="M344,160 H546 L560,190.0 L546,220 H344 L330,190.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="445.0" y="194.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Corporate-owned?</text>
+<rect x="630" y="160" width="230" height="60" rx="28" fill="#008575" stroke="#008575" stroke-width="1.5"/>
+<text x="745.0" y="179.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Wipe (protected) or</text>
+<text x="745.0" y="194.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Cloud rebuild + sanitize,</text>
+<text x="745.0" y="209.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">then deregister</text>
+<rect x="930" y="160" width="230" height="60" rx="28" fill="#008575" stroke="#008575" stroke-width="1.5"/>
+<text x="1045.0" y="186.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Retire</text>
+<text x="1045.0" y="201.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">(company data only)</text>
+<path d="M44,265 H246 L260,295.0 L246,325 H44 L30,295.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="145.0" y="299.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Windows starts?</text>
+<path d="M344,265 H546 L560,295.0 L546,325 H344 L330,295.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="445.0" y="291.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Many devices after</text>
+<text x="445.0" y="306.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">the same update?</text>
+<rect x="630" y="265" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="745.0" y="291.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Quick machine recovery</text>
+<text x="745.0" y="306.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(automatic in WinRE)</text>
+<rect x="930" y="265" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="1045.0" y="291.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Cloud rebuild</text>
+<text x="1045.0" y="306.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(from WinRE)</text>
+<path d="M44,370 H246 L260,400.0 L246,430 H44 L30,400.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="145.0" y="396.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Broke within</text>
+<text x="145.0" y="411.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">the last 72 hours?</text>
+<rect x="630" y="370" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="745.0" y="396.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Point-in-time restore</text>
+<text x="745.0" y="411.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(WinRE, BitLocker key)</text>
+<path d="M44,475 H246 L260,505.0 L246,535 H44 L30,505.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="145.0" y="501.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">New user takes</text>
+<text x="145.0" y="516.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">the device?</text>
+<path d="M344,475 H546 L560,505.0 L546,535 H344 L330,505.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="445.0" y="501.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Entra joined</text>
+<text x="445.0" y="516.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">(not hybrid)?</text>
+<rect x="630" y="475" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="745.0" y="509.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Autopilot Reset</text>
+<rect x="930" y="475" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="1045.0" y="501.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Wipe</text>
+<text x="1045.0" y="516.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(Autopilot runs again)</text>
+<path d="M44,580 H246 L260,610.0 L246,640 H44 L30,610.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="145.0" y="606.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Same user, slow or</text>
+<text x="145.0" y="621.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">full of OEM apps?</text>
+<rect x="630" y="580" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="745.0" y="606.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Fresh Start</text>
+<text x="745.0" y="621.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(keep user data)</text>
+<path d="M44,685 H246 L260,715.0 L246,745 H44 L30,715.0 Z" fill="#243A5E" stroke="#243A5E" stroke-width="1.5"/>
+<text x="145.0" y="711.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Admin fixes it</text>
+<text x="145.0" y="726.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">remotely?</text>
+<rect x="630" y="685" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="745.0" y="711.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Wipe</text>
+<text x="745.0" y="726.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(Autopilot runs again)</text>
+<rect x="930" y="685" width="230" height="60" rx="6" fill="#E0F7FF" stroke="#0078D4" stroke-width="1.5"/>
+<text x="1045.0" y="711.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">Reset this PC</text>
+<text x="1045.0" y="726.9" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="middle">(at the device)</text>
+<path d="M145.0,122 L145.0,160" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M260,190.0 L330,190.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="268" y="185.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M560,190.0 L630,190.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="568" y="185.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M445.0,220 V242.0 H1045.0 V220" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="453.0" y="238.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M145.0,220 L145.0,265" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="153.0" y="238.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M260,295.0 L330,295.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="268" y="290.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M560,295.0 L630,295.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="568" y="290.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M445.0,325 V347.0 H1045.0 V325" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="453.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M145.0,325 L145.0,370" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="153.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M260,400.0 L630,400.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="268" y="395.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M145.0,430 L145.0,475" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="153.0" y="448.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M260,505.0 L330,505.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="268" y="500.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M560,505.0 L630,505.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="568" y="500.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M445.0,535 V557.0 H1045.0 V535" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="453.0" y="553.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M145.0,535 L145.0,580" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="153.0" y="553.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M260,610.0 L630,610.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="268" y="605.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M145.0,640 L145.0,685" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="153.0" y="658.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<path d="M260,715.0 L630,715.0" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="268" y="710.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">Yes</text>
+<path d="M145.0,745 V767.0 H1045.0 V745" fill="none" stroke="#243A5E" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="153.0" y="763.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0078D4" text-anchor="start">No</text>
+<rect x="1200" y="160" width="460" height="190" rx="6" fill="#F2F2F2"/>
+<text x="1216" y="189.2" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#243A5E" text-anchor="start">Rule of thumb</text>
+<text x="1216" y="216.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="start">Take the lightest action that fixes it.</text>
+<text x="1216" y="238.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="start">Wipe, Reset this PC and Autopilot Reset are push-button</text>
+<text x="1216" y="260.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="start">resets: Windows is rebuilt from the local component store.</text>
+<text x="1216" y="282.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="start">Cloud rebuild fetches image and drivers from Windows</text>
+<text x="1216" y="304.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="start">Update – it also works when the local Windows is broken.</text>
+<text x="1216" y="326.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#000" text-anchor="start">Hybrid joined devices: no Autopilot Reset – wipe.</text>
+<text x="30" y="805.0" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#243A5E" text-anchor="start">What happens – the fine differences</text>
+<rect x="30" y="820" width="1630" height="34" fill="#243A5E"/>
+<text x="321.6666666666667" y="841.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Point-in-time restore</text>
+<text x="565.0" y="841.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Autopilot Reset</text>
+<text x="808.3333333333334" y="841.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Fresh Start</text>
+<text x="1051.6666666666667" y="841.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Wipe</text>
+<text x="1295.0000000000002" y="841.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Reset this PC</text>
+<text x="1538.3333333333335" y="841.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Cloud rebuild</text>
+<rect x="30" y="854" width="1630" height="56" fill="#F2F2F2"/>
+<text x="42" y="886.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#243A5E" text-anchor="start">Started from</text>
+<text x="321.6666666666667" y="879.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Settings → Recovery →</text>
+<text x="321.6666666666667" y="892.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Advanced startup, or WinRE</text>
+<text x="565.0" y="879.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Intune (remote) or</text>
+<text x="565.0" y="892.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Ctrl+Win+R (local)</text>
+<text x="808.3333333333334" y="886.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Intune</text>
+<text x="1051.6666666666667" y="886.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Intune</text>
+<text x="1295.0000000000002" y="879.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Settings → Recovery,</text>
+<text x="1295.0000000000002" y="892.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">or WinRE</text>
+<text x="1538.3333333333335" y="879.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Settings → Rebuild PC,</text>
+<text x="1538.3333333333335" y="892.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">WinRE or Recovery CSP</text>
+<rect x="30" y="910" width="1630" height="56" fill="#FFFFFF"/>
+<text x="42" y="942.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#243A5E" text-anchor="start">Windows comes from</text>
+<text x="321.6666666666667" y="935.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Restore point (VSS),</text>
+<text x="321.6666666666667" y="948.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">max. 72 hours</text>
+<text x="565.0" y="935.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Local component store</text>
+<text x="565.0" y="948.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">(push-button reset)</text>
+<text x="808.3333333333334" y="935.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Installed Windows,</text>
+<text x="808.3333333333334" y="948.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">apps removed</text>
+<text x="1051.6666666666667" y="935.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Local component store</text>
+<text x="1051.6666666666667" y="948.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">(push-button reset)</text>
+<text x="1295.0000000000002" y="935.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Local reinstall or</text>
+<text x="1295.0000000000002" y="948.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">cloud download</text>
+<text x="1538.3333333333335" y="935.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Image and drivers</text>
+<text x="1538.3333333333335" y="948.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">from Windows Update</text>
+<rect x="30" y="966" width="1630" height="56" fill="#F2F2F2"/>
+<text x="42" y="998.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#243A5E" text-anchor="start">User data</text>
+<text x="321.6666666666667" y="991.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Rolled back to the</text>
+<text x="321.6666666666667" y="1004.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">restore point</text>
+<text x="565.0" y="991.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Profiles deleted,</text>
+<text x="565.0" y="1004.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">non-Microsoft apps removed</text>
+<text x="808.3333333333334" y="991.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Home folder kept</text>
+<text x="808.3333333333334" y="1004.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">(option)</text>
+<text x="1051.6666666666667" y="991.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Deleted (option: keep);</text>
+<text x="1051.6666666666667" y="1004.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">protected: free space overwritten</text>
+<text x="1295.0000000000002" y="991.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Keep my files or</text>
+<text x="1295.0000000000002" y="1004.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Remove everything</text>
+<text x="1538.3333333333335" y="991.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Disk reformatted,</text>
+<text x="1538.3333333333335" y="1004.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">option: sanitize</text>
+<rect x="30" y="1022" width="1630" height="56" fill="#FFFFFF"/>
+<text x="42" y="1054.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#243A5E" text-anchor="start">Entra join and Intune</text>
+<text x="321.6666666666667" y="1054.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Kept</text>
+<text x="565.0" y="1047.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Kept, primary user</text>
+<text x="565.0" y="1060.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">removed (remote)</text>
+<text x="808.3333333333334" y="1047.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Kept with user data;</text>
+<text x="808.3333333333334" y="1060.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">else BYOD removed</text>
+<text x="1051.6666666666667" y="1047.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Enrollment removed</text>
+<text x="1051.6666666666667" y="1060.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">(option: keep)</text>
+<text x="1295.0000000000002" y="1047.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Remove everything:</text>
+<text x="1295.0000000000002" y="1060.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">removed</text>
+<text x="1538.3333333333335" y="1047.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">New join and enrollment</text>
+<text x="1538.3333333333335" y="1060.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">through Autopilot</text>
+<rect x="30" y="1078" width="1630" height="56" fill="#F2F2F2"/>
+<text x="42" y="1110.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#243A5E" text-anchor="start">Ends in</text>
+<text x="321.6666666666667" y="1110.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Windows sign-in</text>
+<text x="565.0" y="1103.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Sign-in screen,</text>
+<text x="565.0" y="1116.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">apps after sign-in</text>
+<text x="808.3333333333334" y="1103.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Desktop, re-enrolls</text>
+<text x="808.3333333333334" y="1116.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">at user sign-in</text>
+<text x="1051.6666666666667" y="1103.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">OOBE – Autopilot</text>
+<text x="1051.6666666666667" y="1116.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">runs again</text>
+<text x="1295.0000000000002" y="1110.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">OOBE (Remove everything)</text>
+<text x="1538.3333333333335" y="1103.1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">OOBE – Autopilot,</text>
+<text x="1538.3333333333335" y="1116.9" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">settings restore page</text>
+<rect x="30" y="1134" width="1630" height="56" fill="#FFFFFF"/>
+<text x="42" y="1166.4" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#243A5E" text-anchor="start">In the lab</text>
+<text x="321.6666666666667" y="1166.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">Minutes</text>
+<text x="565.0" y="1166.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">10–20 min</text>
+<text x="808.3333333333334" y="1166.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">–</text>
+<text x="1051.6666666666667" y="1166.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">15–30 min</text>
+<text x="1295.0000000000002" y="1166.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">–</text>
+<text x="1538.3333333333335" y="1166.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#000" text-anchor="middle">45–60 min (est.)</text>
+<line x1="30" y1="1190" x2="1660" y2="1190" stroke="#D9D9D9"/>
+<text x="30" y="1217.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#737373" text-anchor="start">Sources: Microsoft Learn – Windows Autopilot Reset; Step by step tutorial for Windows Autopilot Reset; Wipe, Fresh Start, Retire device actions; Point-in-time restore; Cloud rebuild; Quick machine recovery; How push-button reset features work. Lab times: lab observations.</text>
+</svg>

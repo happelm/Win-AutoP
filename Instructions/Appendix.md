@@ -9,7 +9,7 @@ lab:
 
 ## Windows 11 Autopilot deployment process
 
-<div class="apzoom" id="apzoom" tabindex="0" aria-label="Windows 11 Autopilot deployment process – mouse wheel zooms, drag pans, double-click resets">
+<div class="apzoom" tabindex="0" aria-label="Windows 11 Autopilot deployment process – mouse wheel zooms, drag pans, double-click resets">
   <img src="Media/autopilot-flow-windows11.svg" alt="Windows 11 Autopilot deployment process" draggable="false">
   <div class="apzoom-bar">
     <button type="button" data-z="in" title="Zoom in">+</button>
@@ -18,6 +18,25 @@ lab:
     <a href="Media/autopilot-flow-windows11.svg" target="_blank" rel="noopener" title="Open full size">↗</a>
   </div>
 </div>
+
+Mouse wheel zooms at the pointer, drag moves the chart, double-click fits it again. ↗ opens the chart full size in a new tab.
+
+Redrawn for Windows 11 after the Microsoft Windows 10 Autopilot flowchart (2019). BitLocker and Autopilot Reset aren't shown.
+
+## Which recovery action?
+
+<div class="apzoom" tabindex="0" aria-label="Which recovery action – mouse wheel zooms, drag pans, double-click resets">
+  <img src="Media/windows-recovery-decision.svg" alt="Decision path for Windows recovery actions and what each action does" draggable="false">
+  <div class="apzoom-bar">
+    <button type="button" data-z="in" title="Zoom in">+</button>
+    <button type="button" data-z="out" title="Zoom out">−</button>
+    <button type="button" data-z="reset" title="Fit">Fit</button>
+    <a href="Media/windows-recovery-decision.svg" target="_blank" rel="noopener" title="Open full size">↗</a>
+  </div>
+</div>
+
+Decision path from top to bottom, then the differences between point-in-time restore, Autopilot Reset, Fresh Start, Wipe, Reset this PC and Cloud rebuild (Lab 9.1).
+
 <style>
   .apzoom { position: relative; overflow: hidden; border: 1px solid #d0d7de; border-radius: 6px; height: 75vh; min-height: 420px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
   .apzoom.drag { cursor: grabbing; }
@@ -26,8 +45,8 @@ lab:
   .apzoom-bar button, .apzoom-bar a { font: 600 14px/1 -apple-system, "Segoe UI", sans-serif; min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; color: #24292f; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 </style>
 <script>
-(function () {
-  var box = document.getElementById('apzoom'), img = box.querySelector('img');
+document.querySelectorAll('.apzoom').forEach(function (box) {
+  var img = box.querySelector('img');
   var s = 1, x = 0, y = 0, fit = 1, drag = null;
   function apply() { img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; }
   function reset() {
@@ -57,12 +76,8 @@ lab:
   });
   if (img.complete) reset(); else img.addEventListener('load', reset);
   window.addEventListener('resize', reset);
-})();
+});
 </script>
-
-Mouse wheel zooms at the pointer, drag moves the chart, double-click fits it again. ↗ opens the chart full size in a new tab.
-
-Redrawn for Windows 11 after the Microsoft Windows 10 Autopilot flowchart (2019). BitLocker and Autopilot Reset aren't shown.
 
 ## Links and sources
 

@@ -112,6 +112,8 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 
 ### The recovery ladder
 
+Decision path and the differences between the actions: [Appendix – Which recovery action?](../Appendix.html#which-recovery-action).
+
 | Action | What it does | Started by | What remains |
 |---|---|---|---|
 | Quick machine recovery | WinRE fetches a fix from Windows Update when Windows doesn't boot | Automatic after boot failures | Everything |
