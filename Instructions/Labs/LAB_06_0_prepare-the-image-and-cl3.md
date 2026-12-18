@@ -31,7 +31,7 @@ lab:
 
 ## Prepare CL3 for Lab 9.1
 
-2. Point-in-time restore isn't in the settings catalog yet – a script creates the custom profile `CL3 Point-in-time restore` and assigns it to `Autopilot-Finance`. On the lab host, right-click Start → **Terminal**, sign in with your tenant admin when asked:
+2. Point-in-time restore isn't in the settings catalog yet – a script creates the custom profile `CL3 Point-in-time restore` and assigns it to `Autopilot-Finance`. On the lab host, start **Windows PowerShell** and sign in with your tenant admin when asked:
 
    ```powershell
    PowerShell.exe -ExecutionPolicy Bypass -File 'C:\Win-AutoP\Win-AutoP-main\Labfiles\Recovery\New-PointInTimeRestoreProfile.ps1'

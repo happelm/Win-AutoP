@@ -22,6 +22,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Authentication)) {
+    # Windows Server 2019 / PowerShell 5.1: TLS 1.2 and the NuGet provider are needed for the gallery
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force | Out-Null
     Install-Module -Name Microsoft.Graph.Authentication -Scope CurrentUser -Force
 }
 Connect-MgGraph -Scopes 'DeviceManagementConfiguration.ReadWrite.All', 'Group.Read.All' -NoWelcome
