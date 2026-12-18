@@ -47,7 +47,7 @@ Sources: Learn – [Windows Autopilot self-deploying mode](https://learn.microso
 | Export | `Get-AutopilotProfile` piped to `ConvertTo-AutopilotConfigurationJSON` (module WindowsAutopilotIntune), saved as ANSI/ASCII |
 | Package | ConfigMgr package with the JSON, no program |
 | Task sequence | **Windows Autopilot for existing devices** template: WinPE, format, apply Windows 11, copy the JSON offline |
-| Sysprep | `sysprep /oobe /reboot` instead of *Prepare Windows for Capture* – `/generalize` deletes the JSON |
+| Task sequence | Remove the groups *Prepare device for Windows Autopilot* and *Setup Operating System*, delete `unattend.xml` – OOBE reads the JSON at the first boot (no ConfigMgr client, no Sysprep) |
 | OOBE | Reads the JSON, Entra join, Intune, ESP, desktop |
 
 - User-driven Entra join and hybrid join only – no self-deploying, no pre-provisioning.

@@ -86,15 +86,13 @@ lab:
    | Prepare System for Windows Autopilot | Package | `Autopilot profile – Existing` |
    | Prepare System for Windows Autopilot | Shutdown computer after this task sequence completes | not selected |
 
-10. Edit the task sequence. Select **Prepare Windows for Capture** → Add → General → **Run Command Line**. Name `Sysprep`, command line:
+10. Edit the task sequence. Select the group **Prepare device for Windows Autopilot** → **Remove** → Yes. Select the group **Setup Operating System** → **Remove** → Yes. Select the last task → Add → General → **Run Command Line**. Name `Remove unattend.xml from Panther`, command line:
 
-   ```text
-   C:\Windows\System32\Sysprep\Sysprep.exe /oobe /reboot
-   ```
+    ```text
+    cmd.exe /c del %OSDTargetSystemDrive%\Windows\Panther\unattend.xml /s
+    ```
 
-   Then select **Prepare Windows for Capture** again → **Remove** → Yes. OK.
-
-> **Why replace the capture step:** *Prepare Windows for Capture* runs Sysprep with `/generalize`, and `/generalize` deletes `AutopilotConfigurationFile.json`. Without the file, OOBE never starts Autopilot (Learn: Windows Autopilot known issues).
+    OK.
 
 ## Let CL1 in
 
@@ -116,7 +114,7 @@ lab:
 15. Deploy the task sequence to the collection: Purpose **Available**, make available to **Only Configuration Manager clients**, user experience **Show Task Sequence progress**.
 16. On CL1, sign in as User1. In **Software Center** → Operating Systems (refresh with Configuration Manager → Actions → **Machine Policy Retrieval & Evaluation Cycle** if nothing is listed) → `Autopilot for existing devices – Existing` → **Install** → confirm.
 
-    > **While you wait (30–45 minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and runs Sysprep. Which of CL1's AD and ConfigMgr records will be stale after this lab?
+    > **While you wait (15–30 minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and deletes `unattend.xml` – the first boot goes straight into OOBE. Which of CL1's AD and ConfigMgr records will be stale after this lab?
 
 17. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** and follow the enrollment status page to the desktop.
 
@@ -148,4 +146,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, replace Prepare Windows for Capture with Sysprep /oobe /reboot, assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, speed-up variant (Step 8: remove groups Prepare device for Windows Autopilot + Setup Operating System, Run Command Line del unattend.xml – no Setup Windows and ConfigMgr, no client, no Sysprep; Michael 2026-12-18), assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
