@@ -17,7 +17,7 @@ lab:
 
 ## Start the wipe of CL5
 
-1. Intune admin center → Devices → Windows → `AT-xxxxx` (CL5) → **Wipe** → **Reset device and remove all data** → confirm. CL5 resets Windows in the background and comes back to OOBE after 15 to 30 minutes – still in German, because the reset keeps language packs that a user has used. Leave it in OOBE and don't sign in yet. A wipe needs Windows RE: if nothing happens, check `reagentc /info` on CL5 (Lab 9.1).
+1. Intune admin center → Devices → Windows → `AT-xxxxx` (CL5) → **Wipe** → **Reset device and remove all data** → confirm. CL5 resets Windows in the background and comes back to OOBE after 15 to 30 minutes. Leave it in OOBE and don't sign in yet.
 
 ## Part A – Build the package
 
