@@ -63,6 +63,8 @@ lab:
     | Many PCs don't boot after a faulty update | |
     | Laptop goes from a leaver to a new hire, same department | |
     | Windows is damaged, a reset fails, nobody has a USB stick | |
+    | User keeps the device, but it's slow and full of OEM tools | |
+    | Device should run the full Autopilot OOBE again with a new group tag | |
     | Device is sold or returned at the end of a lease | |
     | Personal device, user leaves the company | |
     | Hybrid joined device must be rebuilt | |
@@ -76,6 +78,8 @@ lab:
 | Many PCs don't boot | **Quick machine recovery** – WinRE fetches the fix from Windows Update |
 | Leaver to new hire | **Autopilot Reset** – keeps Entra join and enrollment |
 | Windows damaged, no stick | **Cloud rebuild** – image and drivers from Windows Update, then Autopilot |
+| Slow, full of OEM tools, same user | **Fresh Start** (optionally keep user data) |
+| Full OOBE again with new group tag | change the group tag, wait for the new profile, then **Wipe** |
 | Sold or end of lease | **Cloud rebuild** with **Remove & sanitize files** or **Wipe**, then deregister in Windows Autopilot |
 | Personal device | **Retire** |
 | Hybrid joined device | **Wipe** – Autopilot Reset doesn't support hybrid joined devices |
@@ -87,8 +91,8 @@ lab:
 - [ ] Point-in-time restore brought back the spooler and the old background and removed the newer file
 - [ ] After the Autopilot Reset User2 is primary user, Entra device ID unchanged
 - [ ] After the Cloud rebuild CL3 ran Autopilot again and restored User2's settings in OOBE
-- [ ] You can pick the lowest rung for a given situation
+- [ ] You can pick the lowest rung – or Fresh Start, Wipe, Retire – for a given situation
 
 **Note:** Point-in-time restore is a preview and needs the BitLocker key; Cloud rebuild can't be started from Intune yet – only locally or by the Recovery CSP.
 
-<!-- Sources: Learn – Point-in-time restore for Windows (VSS, 72 h, WinRE only in preview, BitLocker recovery key, vssadmin, Off by default on managed devices); Cloud rebuild (Settings > System > Recovery > Rebuild PC, WinRE Troubleshoot > Cloud rebuild, Remove files / Remove & sanitize files, target state screen, OOBE + Autopilot + Backup for Organizations after rebuild, CSP Execute not supported via custom OMA-URI, error codes 0x800704C6/0xc1900200/0xc1900224, power required); Windows settings backup and restore (Windows Backup app Back up, restore page in OOBE needs Entra join + user-driven Autopilot, restore summary under Settings > Accounts > Windows backup, ~1 h after restore); Windows Autopilot Reset (keeps join/enrollment, primary user removed on remote reset, not hybrid); Windows device recovery framework (QMR). VERIFY on the pod: PITR restore point appears with a 60-min policy; UAC/admin needed for Rebuild PC; Cloud rebuild on Hyper-V (vTPM, WinRE network, drivers from WU) and its duration; restore summary label; whether Autopilot Reset keeps the PITR points. -->
+<!-- Sources: Learn – Point-in-time restore for Windows (VSS, 72 h, WinRE only in preview, BitLocker recovery key, vssadmin, Off by default on managed devices); Cloud rebuild (Settings > System > Recovery > Rebuild PC, WinRE Troubleshoot > Cloud rebuild, Remove files / Remove & sanitize files, target state screen, OOBE + Autopilot + Backup for Organizations after rebuild, CSP Execute not supported via custom OMA-URI, error codes 0x800704C6/0xc1900200/0xc1900224, power required); Windows settings backup and restore (Windows Backup app Back up, restore page in OOBE needs Entra join + user-driven Autopilot, restore summary under Settings > Accounts > Windows backup, ~1 h after restore); Windows Autopilot Reset (keeps join/enrollment, primary user removed on remote reset, not hybrid); Intune device actions (Fresh Start, Wipe, Retire); Windows device recovery framework (QMR). VERIFY on the pod: PITR restore point appears with a 60-min policy; UAC/admin needed for Rebuild PC; Cloud rebuild on Hyper-V (vTPM, WinRE network, drivers from WU) and its duration; restore summary label; whether Autopilot Reset keeps the PITR points. -->
