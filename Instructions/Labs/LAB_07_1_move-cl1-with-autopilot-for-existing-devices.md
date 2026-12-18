@@ -94,33 +94,20 @@ lab:
 
     OK.
 
-## Let CL1 in
-
-11. CL1 still runs Windows: read its corporate identifier in PowerShell on CL1:
-
-   ```powershell
-   Get-CimInstance -ClassName Win32_ComputerSystem | ForEach-Object { $_.Manufacturer, $_.Model, (Get-CimInstance -ClassName Win32_BIOS).SerialNumber -join ',' }
-   ```
-
-12. Save the output as one line, no header, in `C:\Win-AutoP\CL1-corporate.csv` on the lab host and upload it: Intune admin center → Devices → Device onboarding → Enrollment → **Corporate device identifiers** → Add → Upload CSV file → **Manufacturer, model, and serial number (Windows only)**.
-
-   Without it, the block on personal devices from Lab 2.1 can stop the enrollment: Learn lists Autopilot for existing devices as *corporate, but blocked by the personal enrollment restriction* unless a corporate identifier matches.
-
-13. Windows Autopilot → Devices → CL1: profile status must still be **Not assigned**. If a profile were assigned, OOBE would use it instead of the JSON.
-
 ## Run it
 
-14. ConfigMgr console → Assets and Compliance → **Device Collections** → Create Device Collection `Autopilot existing – CL1`, limiting collection **All Systems**, direct rule **CL1**.
-15. Deploy the task sequence to the collection: Purpose **Available**, make available to **Only Configuration Manager clients**, user experience **Show Task Sequence progress**.
-16. On CL1, sign in as User1. In **Software Center** → Operating Systems (refresh with Configuration Manager → Actions → **Machine Policy Retrieval & Evaluation Cycle** if nothing is listed) → `Autopilot for existing devices – Existing` → **Install** → confirm.
+11. Windows Autopilot → Devices → CL1: profile status must still be **Not assigned**. If a profile were assigned, OOBE would use it instead of the JSON.
+12. ConfigMgr console → Assets and Compliance → **Device Collections** → Create Device Collection `Autopilot existing – CL1`, limiting collection **All Systems**, direct rule **CL1**.
+13. Deploy the task sequence to the collection: Purpose **Available**, make available to **Only Configuration Manager clients**, user experience **Show Task Sequence progress**.
+14. On CL1, sign in as User1. In **Software Center** → Operating Systems (refresh with Configuration Manager → Actions → **Machine Policy Retrieval & Evaluation Cycle** if nothing is listed) → `Autopilot for existing devices – Existing` → **Install** → confirm.
 
     > **While you wait (15–30 minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and deletes `unattend.xml` – the first boot goes straight into OOBE. Which of CL1's AD and ConfigMgr records will be stale after this lab?
 
-17. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** and follow the enrollment status page to the desktop.
+15. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** and follow the enrollment status page to the desktop.
 
 ## Check the result
 
-18. On CL1:
+16. On CL1:
 
     ```powershell
     hostname
@@ -130,7 +117,7 @@ lab:
 
     VERIFY: whether the JSON file is still there after OOBE.
 
-19. Intune admin center → Devices → Windows: `EXS-xxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
+17. Intune admin center → Devices → Windows: `EXS-xxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
 
 ### Checkpoint
 
@@ -146,4 +133,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, speed-up variant (Step 8: remove groups Prepare device for Windows Autopilot + Setup Operating System, Run Command Line del unattend.xml – no Setup Windows and ConfigMgr, no client, no Sysprep; Michael 2026-12-18), assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row, CSV, PowerShell one-liner); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, speed-up variant (Step 8: remove groups Prepare device for Windows Autopilot + Setup Operating System, Run Command Line del unattend.xml – no Setup Windows and ConfigMgr, no client, no Sysprep; Michael 2026-12-18), assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row says blocked without identifier – lab 2026-12-18 (Michael): CL1 registered in Autopilot enrolled without a corporate identifier despite the personal block); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->

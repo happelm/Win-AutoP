@@ -54,7 +54,7 @@ Sources: Learn – [Windows Autopilot self-deploying mode](https://learn.microso
 - A registered device with an assigned profile uses that profile instead of the JSON.
 - The JSON doesn't register the device – register it before or after, or the next reset is a plain OOBE.
 - No updates, no apps, no BitLocker in the task sequence – Intune does that after OOBE.
-- With personal enrollment blocked, add a corporate identifier for each device.
+- With personal enrollment blocked, a device registered in Windows Autopilot enrolls without a corporate identifier (lab observation); unregistered devices need one.
 - User data: OneDrive known folders before the wipe. Settings: Windows Backup for Organizations restores them in OOBE (Entra join, user-driven only).
 - Lab 7.1: the pod ConfigMgr has no Windows 11 image – the sysprepped VHDX on the lab host is captured with `New-WindowsImage` and copied into SCCM with `Copy-VMFile`.
 

@@ -24,7 +24,7 @@ lab:
 
 ## Remove the rest
 
-5. Devices → Device onboarding → Enrollment → **Corporate device identifiers**: select CL1 and CL4 → **Delete**.
+5. Devices → Device onboarding → Enrollment → **Corporate device identifiers**: select CL4 → **Delete**.
 6. If you did Lab 7.2: DC1 → ADUC → `OU=Autopilot` → delete the `HYB-…` computer. Intune admin center → Intune Connector for Active Directory: SRV1 stays listed and is cleaned up automatically after 30 days of inactivity.
 7. ConfigMgr console → Assets and Compliance → Devices: delete CL1's old client record. DC1 → ADUC → `OU=Cloud`: delete CL1's old computer object – CL1 left the domain in Lab 7.1.
 8. Optional, if your tenant is used again: delete the companion app registration from Lab 8.2 (Entra admin center → App registrations).
