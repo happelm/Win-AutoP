@@ -58,13 +58,21 @@ lab:
    | `Remove-ABInstalledPrograms`, `Remove-ABOffice` | Removing programs needs a tested list per hardware model. `Remove-ABInstalledPrograms` is disabled by default for that reason. |
    | `Install-ABWinGetPackages`, `Update-ABEdge`, `Update-ABApps` | Downloads in the ESP cost minutes. |
 
-6. Save the project, close the builder and build the Win32 package headless:
+6. Save the project, close the builder and build the package content headless. `makeapp.cmd` writes module, assets and runner script to `Project-Lab\Output`:
 
    ```text
    makeapp.cmd C:\Software\AutopilotBranding\Project-Lab
    ```
 
-   The first build installs the packaging module `SvRooij.ContentPrep.Cmdlet` for your user. The result is `AutopilotBranding.intunewin` in the project folder. <!-- VERIFY: output path of makeapp.cmd with a project argument in the current 4.0.x release -->
+   Package `Output` with the Win32 Content Prep Tool from Lab 4.2 – the `.intunewin` that `makeapp.cmd` creates doesn't upload to Intune:
+
+   ```text
+   C:\Software\IntuneWinAppUtil\IntuneWinAppUtil.exe -c C:\Software\AutopilotBranding\Project-Lab\Output -s AutopilotBranding.ps1 -o C:\Software\Output -q
+   ```
+
+   The result is `C:\Software\Output\AutopilotBranding.intunewin`.
+
+<!-- Lab 2026-12-18 (Michael): makeapp.cmd .intunewin (SvRooij.ContentPrep.Cmdlet) - portal never starts the upload, no error, two PCs; IntuneWinAppUtil package of Output uploads fine. VERIFY: runner file name in Output = AutopilotBranding.ps1. -->
 
 ## Part B – Deliver it in the ESP
 
