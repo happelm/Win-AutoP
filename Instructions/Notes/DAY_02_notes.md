@@ -121,6 +121,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 | Cloud rebuild | Reinstalls Windows with image and drivers from Windows Update, then OOBE and Autopilot | Settings → System → Recovery → **Rebuild PC**, WinRE, Recovery CSP | Nothing local; settings come back with Windows settings backup and restore |
 
 - Point-in-time restore is Off by default on managed devices; Recovery CSP `PointInTimeRestore` sets frequency and retention in minutes. Frequency and retention need Enterprise per the point-in-time restore page (the CSP also lists Pro and Education).
+- Cloud rebuild needs the Windows 11 minimum hardware – a VM with 3 GB RAM fails with `0xC1900200` (lab observation).
 - Cloud rebuild: *Remove & sanitize files* asks the storage hardware for a secure erase (October 2026 non-security update). Starting it with a custom OMA-URI isn't supported yet.
 - Windows settings backup and restore (formerly Windows Backup for Organizations): backup on by default from Windows 11 26H2 (policy *Enable Windows Backup* for older versions), backup every eight days or manually; restore page in OOBE needs **Show restore page** = On (tenant setting, applied at enrollment), Entra join and user-driven Autopilot.
 
