@@ -208,7 +208,7 @@ title: 'Autopilot companion'
 
   // ---------- find ----------
   // No $select: windowsAutopilotDeviceIdentities with $select answered HTTP 500 in our tests.
-  async function find(filter, label) {
+  async function find(filter, label, keep) {
     setMsg($('findMsg'), 'Searching …'); $('results').innerHTML = ''; show('bulkBar', false); show('detailBox', false);
     try {
       var path = AP + '?$filter=' + encodeURIComponent(filter) + '&$top=100', all = [];
@@ -217,7 +217,8 @@ title: 'Autopilot companion'
         all = all.concat(r.value || []);
         path = r['@odata.nextLink'] ? r['@odata.nextLink'].replace(GRAPH, '') : null;
       }
-      list = all;
+      list = keep ? all.filter(keep) : all;
+      all = list;
       setMsg($('findMsg'), all.length ? all.length + ' device(s) ' + label + '.' : 'No Autopilot device found ' + label + '.');
       render();
     } catch (e) { setMsg($('findMsg'), e.message, 'err'); }
@@ -243,7 +244,8 @@ title: 'Autopilot companion'
   $('findSerial').addEventListener('click', function () { findSerial(false); });
   $('findTag').addEventListener('click', function () {
     var s = term(); if (!s) { setMsg($('findMsg'), 'Type a group tag.', 'err'); return; }
-    find("groupTag eq '" + odq(s) + "'", 'with group tag ' + s);
+    // groupTag eq returns HTTP 400 (lab 2026-12-18); contains works, exact match client-side
+    find("contains(groupTag,'" + odq(s) + "')", 'with group tag ' + s, function (d) { return (d.groupTag || '').toLowerCase() === s.toLowerCase(); });
   });
   // Enter comes from typing or from a keyboard-wedge barcode scanner – both count as a scan for staging mode
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); findSerial(true); } });
