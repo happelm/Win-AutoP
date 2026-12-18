@@ -65,6 +65,7 @@ lab:
 10. In the command prompt type `powershell`, check that the prompt starts with `PS`, and paste the lines (right-click). Agree to install NuGet if asked.
 11. Sign in with your tenant admin and wait for **1 device imported** – usually one to four minutes. If the sign-in times out, run the last line again.
 12. Close PowerShell and Notepad and **Turn off** CL6 in Hyper-V Manager.
+
 ## Build the profiles
 
 13. Entra admin center → Groups → New group: security, **Dynamic Device**, name `Autopilot-Hybrid`, rule:
