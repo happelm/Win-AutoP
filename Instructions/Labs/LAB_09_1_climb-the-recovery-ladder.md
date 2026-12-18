@@ -21,12 +21,10 @@ lab:
 
    ```powershell
    reagentc.exe /info
-   $svc = New-Object -ComObject Schedule.Service; $svc.Connect()
-   $null = $svc.GetFolder('\Microsoft\Windows\Setup').GetTask('PITRTask').RunEx($null, 2, 0, $null)
    vssadmin list shadows
    ```
 
-   **Windows RE status** must be **Enabled** – every rung in this lab runs in WinRE. If it shows Disabled, run `reagentc.exe /enable`. The `PITRTask` lines create a fresh restore point right away – `vssadmin` lists it, Settings → System → **Restore** shows it with date and time.
+   **Windows RE status** must be **Enabled** – every rung in this lab runs in WinRE. If it shows Disabled, run `reagentc.exe /enable`. `vssadmin` lists the hourly restore points; Settings → System → **Restore** shows them with date and time.
 
 2. Intune admin center → Devices → Windows → CL3 (`FIN-…`): note **Primary user**, **Enrolled date** and the Entra device ID. Under **Recovery keys** you find the BitLocker recovery key – you need it for the restore in Rung 1.
 
