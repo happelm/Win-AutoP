@@ -15,9 +15,25 @@ lab:
 
 **Why:** This is the wipe-and-load path from a domain-joined ConfigMgr client to a cloud-native device – one task sequence, no USB stick, no hash needed beforehand.
 
+## Start the image capture
+
+1. The pod's ConfigMgr has no Windows 11 image yet. The lab host has a prepared, sysprepped Windows 11 VHDX: `C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx`. Turn it into a WIM on the lab host and copy the WIM into the SCCM VM. In an elevated PowerShell on the **lab host**:
+
+   ```powershell
+   $vhd = Mount-DiskImage -ImagePath 'C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx' -Access ReadOnly -PassThru
+   $win = Get-Disk -Number ($vhd | Get-DiskImage).Number | Get-Partition | Get-Volume |
+       Where-Object { $_.DriveLetter -and (Test-Path "$($_.DriveLetter):\Windows\System32") }
+   New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Files\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
+   Dismount-DiskImage -ImagePath 'C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx'
+   Enable-VMIntegrationService -VMName SCCM -Name 'Guest Service Interface'
+   Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Software\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
+   ```
+
+   Capture and copy take 15–30 minutes – go on with the profile export on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
+
 ## Export the profile as JSON
 
-1. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Existing UD`:
+2. Intune admin center → Devices → Device onboarding → Enrollment → Windows Autopilot → **Deployment profiles** → Create profile → **Windows PC**. Name `Autopilot Existing UD`:
 
    | Setting | Value |
    |---|---|
@@ -36,7 +52,7 @@ lab:
 
    **Don't assign it** – CL1 gets it through the JSON file.
 
-2. On SCCM, in an elevated PowerShell, install the modules (NuGet and the gallery may ask for confirmation):
+3. On SCCM, in an elevated PowerShell, install the modules (NuGet and the gallery may ask for confirmation):
 
    ```powershell
    Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force
@@ -44,7 +60,7 @@ lab:
    Install-Module -Name Microsoft.Graph.Groups, Microsoft.Graph.Authentication, Microsoft.Graph.Identity.DirectoryManagement -Force
    ```
 
-3. Sign in and export only the new profile into the source share of the package. Sign in with your tenant admin and consent if asked:
+4. Sign in and export only the new profile into the source share of the package. Sign in with your tenant admin and consent if asked:
 
    ```powershell
    Connect-MgGraph -Scopes 'DeviceManagementServiceConfig.ReadWrite.All', 'Device.ReadWrite.All', 'DeviceManagementManagedDevices.ReadWrite.All', 'Domain.ReadWrite.All', 'Group.ReadWrite.All', 'GroupMember.ReadWrite.All', 'User.Read' -NoWelcome
@@ -54,25 +70,11 @@ lab:
        Set-Content -Encoding Ascii -Path 'C:\Software\Autopilot\Existing\AutopilotConfigurationFile.json'
    ```
 
-4. Open the file in Notepad. Find `CloudAssignedTenantDomain`, `CloudAssignedDeviceName` and `CloudAssignedOobeConfig`. The file name must stay exactly `AutopilotConfigurationFile.json`.
+5. Open the file in Notepad. Find `CloudAssignedTenantDomain`, `CloudAssignedDeviceName` and `CloudAssignedOobeConfig`. The file name must stay exactly `AutopilotConfigurationFile.json`.
 
 ## Import the Windows 11 image
 
-5. The pod's ConfigMgr has no Windows 11 image yet. The lab host has a prepared, sysprepped Windows 11 VHDX: `C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx`. Turn it into a WIM on the lab host and copy the WIM into the SCCM VM. In an elevated PowerShell on the **lab host**:
-
-   ```powershell
-   $vhd = Mount-DiskImage -ImagePath 'C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx' -Access ReadOnly -PassThru
-   $win = Get-Disk -Number ($vhd | Get-DiskImage).Number | Get-Partition | Get-Volume |
-       Where-Object { $_.DriveLetter -and (Test-Path "$($_.DriveLetter):\Windows\System32") }
-   New-WindowsImage -CapturePath "$($win.DriveLetter):\" -ImagePath 'C:\Files\Win11.wim' -Name 'Windows 11 Enterprise' -CompressionType Max
-   Dismount-DiskImage -ImagePath 'C:\Files\AP-Templates\Win1126H2-syspreped-de.vhdx'
-   Enable-VMIntegrationService -VMName SCCM -Name 'Guest Service Interface'
-   Copy-VMFile -Name SCCM -SourcePath 'C:\Files\Win11.wim' -DestinationPath 'C:\Software\OS\Win11\Win11.wim' -FileSource Host -CreateFullPath
-   ```
-
-   Capture and copy take 15–30 minutes – go on with the boot image check and the package on SCCM meanwhile. `Copy-VMFile` copies through the Hyper-V guest services, no network between host and pod needed.
-
-6. ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
+6. When `Copy-VMFile` has finished: ConfigMgr console → Software Library → Operating Systems → **Operating System Images** → Add Operating System Image → path `\\SCCM\Software$\OS\Win11\Win11.wim`. Name `Windows 11 Enterprise`. Finish, then **Distribute Content** to the distribution point.
 7. Operating Systems → **Boot Images**: check that the x64 boot image is distributed (**Content Status** green). Distribute it if not.
 
    > **While the content distributes:** Go on with the package. The task sequence wizard only needs the objects, not finished distribution – the deployment in *Run it* does.
