@@ -112,10 +112,7 @@ lab:
     ```powershell
     hostname
     dsregcmd /status | Select-String 'AzureAdJoined', 'DomainJoined', 'TenantName'
-    Get-Content "$env:windir\Provisioning\Autopilot\AutopilotConfigurationFile.json"
     ```
-
-    VERIFY: whether the JSON file is still there after OOBE.
 
 17. Intune admin center → Devices → Windows: `EXS-xxxxx` with primary user User1. Windows Autopilot → Devices → CL1: **Associated Intune device** is filled.
 
@@ -141,4 +138,4 @@ lab:
 
 **Note:** Microsoft recommends no software updates and no applications in this task sequence – they make it much longer. Install apps and updates from Intune after OOBE, the same way as on a new device.
 
-<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, speed-up variant (Step 8: remove groups Prepare device for Windows Autopilot + Setup Operating System, Run Command Line del unattend.xml – no Setup Windows and ConfigMgr, no client, no Sysprep; Michael 2026-12-18), assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row says blocked without identifier – lab 2026-12-18 (Michael): CL1 registered in Autopilot enrolled without a corporate identifier despite the personal block); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). JSON path after OOBE; whether %RAND% name template is honored from the JSON. -->
+<!-- Sources: Learn – Windows Autopilot deployment for existing devices tutorial steps 2-10 (modules, Connect-MgGraph scopes, Get-AutopilotProfile | ConvertTo-AutopilotConfigurationJSON, Set-Content -Encoding Ascii, package without program, TS wizard settings, speed-up variant (Step 8: remove groups Prepare device for Windows Autopilot + Setup Operating System, Run Command Line del unattend.xml – no Setup Windows and ConfigMgr, no client, no Sysprep; Michael 2026-12-18), assigned profile wins over JSON, JSON doesn't register); Identify devices as corporate-owned (existing devices row says blocked without identifier – lab 2026-12-18 (Michael): CL1 registered in Autopilot enrolled without a corporate identifier despite the personal block); Known issues (/generalize deletes the JSON). No Windows 11 image in the pod's ConfigMgr; source = prepared Windows 11 VHDX in C:\Files (Michael 2026-12-08). VHDX on the lab host, sysprepped (Michael 2026-12-08); copy into SCCM via Copy-VMFile (Hyper-V guest services). JSON stays after OOBE (Michael 2026-12-18, reading it needs admin). VERIFY: whether %RAND% name template is honored from the JSON. -->
