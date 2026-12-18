@@ -64,7 +64,6 @@ lab:
     | Laptop goes from a leaver to a new hire, same department | |
     | Windows is damaged, a reset fails, nobody has a USB stick | |
     | User keeps the device, but it's slow and full of OEM tools | |
-    | Device should run the full Autopilot OOBE again with a new group tag | |
     | Device is sold or returned at the end of a lease | |
     | Personal device, user leaves the company | |
     | Hybrid joined device must be rebuilt | |
@@ -79,7 +78,6 @@ lab:
 | Leaver to new hire | **Autopilot Reset** – keeps Entra join and enrollment |
 | Windows damaged, no stick | **Cloud rebuild** – image and drivers from Windows Update, then Autopilot |
 | Slow, full of OEM tools, same user | **Fresh Start** (optionally keep user data) |
-| Full OOBE again with new group tag | change the group tag, wait for the new profile, then **Wipe** |
 | Sold or end of lease | **Cloud rebuild** with **Remove & sanitize files** or **Wipe**, then deregister in Windows Autopilot |
 | Personal device | **Retire** |
 | Hybrid joined device | **Wipe** – Autopilot Reset doesn't support hybrid joined devices |
