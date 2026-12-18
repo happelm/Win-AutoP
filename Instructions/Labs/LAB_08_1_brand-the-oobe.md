@@ -56,7 +56,7 @@ lab:
    | `Rename-ABComputer` | The deployment profile already names the device (Lab 4.2). Two naming mechanisms fight each other. |
    | `Set-ABEnterpriseEdition` | Edition upgrades belong to licensing (subscription activation), not to branding. |
    | `Remove-ABInstalledPrograms`, `Remove-ABOffice` | Removing programs needs a tested list per hardware model. `Remove-ABInstalledPrograms` is disabled by default for that reason. |
-   | `Install-ABWinGetPackages`, `Update-ABEdge`, `Update-ABApps` | Downloads in the ESP cost minutes. Try one in Part D if time permits. |
+   | `Install-ABWinGetPackages`, `Update-ABEdge`, `Update-ABApps` | Downloads in the ESP cost minutes. |
 
 6. Save the project, close the builder and build the Win32 package headless:
 
@@ -99,16 +99,11 @@ lab:
 
 14. Think about the assignment: the runner script makes no changes when OOBE has already completed, unless you start it with `-Force`. What does that mean for an existing device that receives the app later?
 
-## Part D – Optional, if time permits
-
-15. Open the web builder <https://mtniehaus.github.io/AutopilotBranding/> and load your `AutopilotBranding.json`. It runs in the browser; files aren't uploaded.
-16. Enable `Install-ABWinGetPackages` with one small package (for example `7zip.7zip`), rebuild, upload the new `.intunewin` to the same app and wipe CL5 again. Measure how much longer the device phase takes.
-
 ### Checkpoint
 
 - [ ] `AutopilotBranding.intunewin` built from your own project
 - [ ] Autopilot Branding listed as blocking app in the device phase of the ESP
-- [ ] At least five customizations visible on CL5 after the redeploy, still in German (Austria)
+- [ ] At least five customizations visible on CL5 after the redeploy
 - [ ] `AutopilotBranding.log` read, and you can name the task behind each change
 
 **Community:** AutopilotBranding is a community project by Michael Niehaus (MIT license), not a Microsoft product. Pin the version you tested and read the change history before you update – the 4.0 release replaced `Config.xml` with the JSON project format (the builder can import an old `Config.xml`).
