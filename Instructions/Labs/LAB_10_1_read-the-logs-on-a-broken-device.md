@@ -7,19 +7,17 @@ lab:
 
 # Lab 10.1 – Read the logs on a broken device
 
-**Estimated time:** 60 minutes
+**Estimated time:** 45 minutes
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
 **Goal:** CL3 stops in the Enrollment Status Page and Windows can't be used. Find the cause from the logs only – with Shift+F10 and community scripts loaded straight from the PowerShell Gallery.
 
-## Start the wipe of CL3
-
-1. Intune admin center → Devices → Windows → `FIN-xxxxx` (CL3) → **Wipe** → **Reset device and remove all data** → confirm. CL3 comes back to OOBE after 15 to 30 minutes.
-
 ## Plant the fault
 
-2. On the lab host, open **Windows PowerShell** as administrator and run:
+CL3 waits in OOBE since Lab 9.1. If it doesn't, wipe it now (Devices → Windows → CL3 → **Wipe** → **Reset device and remove all data**) and plant the fault while it resets.
+
+1. On the lab host, open **Windows PowerShell** as administrator and run:
 
    ```powershell
    PowerShell.exe -ExecutionPolicy Bypass -File 'C:\Win-AutoP\Win-AutoP-main\Labfiles\Troubleshooting\New-SmartAgentApp.ps1'
@@ -27,11 +25,11 @@ lab:
 
    Sign in with your admin account. The script builds the Win32 app **Smart Agent**, assigns it as required to `Autopilot-Finance` and adds it to the blocking apps of `ESP-Finance`. Don't look at the app in the Intune admin center – the logs tell you what's wrong.
 
-3. When CL3 shows OOBE, sign in as **User1**. *Device setup* fails on the apps with the error message of `ESP-Finance`. Don't click **Reset device** or **Try again**.
+2. When CL3 shows OOBE, sign in as **User1**. *Device setup* fails on the apps with the error message of `ESP-Finance`. Don't click **Reset device** or **Try again**.
 
 ## Load the community scripts
 
-4. On the error page press **Shift+F10**. In the command prompt run `powershell.exe`, then:
+3. On the error page press **Shift+F10**. In the command prompt run `powershell.exe`, then:
 
    ```powershell
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
@@ -47,7 +45,7 @@ lab:
 
 ## Find the cause
 
-5. Start with the Autopilot view:
+4. Start with the Autopilot view:
 
    ```powershell
    C:\ProgramData\Troubleshoot\Get-AutopilotDiagnosticsCommunity.ps1
@@ -55,7 +53,7 @@ lab:
 
    Which profile did CL3 get, and which app in the ESP section isn't installed?
 
-6. Follow that app into the Intune Management Extension logs:
+5. Follow that app into the Intune Management Extension logs:
 
    ```powershell
    C:\ProgramData\Troubleshoot\Get-IntuneManagementExtensionDiagnostics.ps1 -ShowErrorsSummary
@@ -64,21 +62,21 @@ lab:
 
    In the log viewer, filter for the app name and read the lines around the install: exit code, then the detection result.
 
-7. Check the device itself:
+6. Check the device itself:
 
    ```powershell
    Get-ChildItem C:\ProgramData\Smart\Agent
    Get-Content C:\ProgramData\Microsoft\IntuneManagementExtension\Logs\AppWorkload.log | Select-String 'detect' | Select-Object -Last 20
    ```
 
-8. Compare with the built-in tools – which one would have found it as fast?
+7. Compare with the built-in tools – which one would have found it as fast?
     - **View diagnostics** on the error page (or **Ctrl+Shift+D**)
     - Event Viewer (`eventvwr.msc`) → Applications and Services Logs → Microsoft → Windows → **Provisioning-Diagnostics-Provider** → **Admin**
     - `mdmdiagnosticstool.exe -area Autopilot -cab C:\ProgramData\Troubleshoot\autopilot.cab`
 
 ## Record your result
 
-9. Fill in:
+8. Fill in:
 
    | Question | Your answer |
    |---|---|

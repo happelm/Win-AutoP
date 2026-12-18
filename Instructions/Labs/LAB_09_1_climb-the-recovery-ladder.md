@@ -11,7 +11,7 @@ lab:
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Recover CL3 three times, each time one rung higher: roll back with point-in-time restore, hand the device to User2 with Autopilot Reset, and rebuild Windows from the cloud – with the user's settings restored in OOBE.
+**Goal:** Climb three rungs: roll CL3 back with point-in-time restore, hand CL3 to User2 with Autopilot Reset, and rebuild CL5 from the cloud – with the user's settings restored in OOBE. The rebuild runs on CL5 while you reset CL3.
 
 **Why:** Each rung costs more time and removes more. Pick the lowest one that fixes the problem.
 
@@ -40,26 +40,21 @@ lab:
 4. Settings → System → Recovery → **Advanced startup** → **Restart now**. In WinRE: **Troubleshoot** → **Point-in-time restore** → enter the BitLocker recovery key you noted in *Prepare CL3* → select the latest restore point → **Continue** → **Restore**.
 5. CL3 boots back into Windows. Sign in as User1: `After-restore-point.txt` is gone and `Get-Service Spooler` shows **Running** again.
 
-## Rung 2 – Autopilot Reset
+## Rung 3 – Start the Cloud rebuild on CL5
 
-6. Devices → Windows → CL3 → **…** (More) → **Autopilot Reset** → Yes. On CL3: Settings → Accounts → Access work or school → work account → Info → **Sync**. When Windows announces a restart in 45 minutes, restart CL3 right away (Start → Power → **Restart**); the reset takes 10–20 minutes.
-7. When the sign-in page appears, sign in as **User2**. Then in Intune: **Primary user** is User2, **Enrolled date** and Entra device ID unchanged.
+6. On CL5 as User2: switch on dark mode (Settings → Personalization → Colors → **Dark**) and pick a background. Search Start for **Windows Backup** → **Back up**. Wait until the backup is done.
+7. Settings → System → Recovery → **Rebuild this PC** → **Rebuild PC**, confirm with your tenant admin. In WinRE Cloud rebuild connects to the network and prepares. Choose **Remove files**, check build, edition and language, then **Continue**. The rebuild takes 45–60 minutes – go on with Rung 2 on CL3. Don't turn off CL5.
 
-## Rung 3 – Cloud rebuild
+## Rung 2 – Autopilot Reset on CL3
 
-8. On CL3 as User2: switch on dark mode (Settings → Personalization → Colors → **Dark**) and pick a background. Search Start for **Windows Backup** → **Back up**. Wait until the backup is done.
-9. On the lab host give CL3 4 GB RAM – the Windows 11 minimum, otherwise Cloud rebuild fails with `0xC1900200`. This works while CL3 runs:
+8. Devices → Windows → CL3 → **…** (More) → **Autopilot Reset** → Yes. On CL3: Settings → Accounts → Access work or school → work account → Info → **Sync**. When Windows announces a restart in 45 minutes, restart CL3 right away (Start → Power → **Restart**); the reset takes 10–20 minutes.
+9. When the sign-in page appears, sign in as **User2**. Then in Intune: **Primary user** is User2, **Enrolled date** and Entra device ID unchanged.
+10. Prepare CL3 for Lab 10.1: Devices → Windows → CL3 → **Wipe** → **Reset device and remove all data** → confirm. CL3 comes back to OOBE after 15 to 30 minutes – leave it there.
 
-   ```powershell
-   Set-VMMemory -VMName CL3 -StartupBytes 4GB
-   ```
+## Rung 3 – Finish the Cloud rebuild on CL5
 
-10. Settings → System → Recovery → **Rebuild this PC** → **Rebuild PC**, confirm with your tenant admin. In WinRE Cloud rebuild connects to the network and prepares. Choose **Remove files**, check build, edition and language, then **Continue**.
-
-   > **While you wait (45–60 minutes):** Fill in the table in *Decide*. Don't turn off the VM.
-
-11. CL3 comes back in OOBE and runs Autopilot with the `Finance` profile. Sign in as User2. On the restore page select the backup of CL3 → **Continue**.
-12. On the desktop: dark mode and background are back. Settings → Accounts → **Windows backup** → **Restore summary** lists what came back. Intune: CL3 has a new **Enrolled date**, same device name pattern `FIN-…`.
+11. CL5 comes back in OOBE and runs Autopilot with the `Austria` profile. Sign in as User2. On the restore page select the backup of CL5 → **Continue**.
+12. On the desktop: dark mode and background are back. Settings → Accounts → **Windows backup** → **Restore summary** lists what came back. Intune: CL5 has a new **Enrolled date**, same device name pattern `AT-…`.
 
 ## Decide
 
@@ -96,9 +91,10 @@ lab:
 
 - [ ] Point-in-time restore brought back the spooler and removed the newer file
 - [ ] After the Autopilot Reset User2 is primary user, Entra device ID unchanged
-- [ ] After the Cloud rebuild CL3 ran Autopilot again and restored User2's settings in OOBE
+- [ ] After the Cloud rebuild CL5 ran Autopilot again and restored User2's settings in OOBE
+- [ ] CL3 waits in OOBE for Lab 10.1
 - [ ] You can pick the lowest rung – or Fresh Start, Wipe, Retire – for a given situation
 
 **Note:** Point-in-time restore is a preview and needs the BitLocker key; Cloud rebuild can't be started from Intune yet – only locally or by the Recovery CSP.
 
-<!-- Sources: Learn – Point-in-time restore for Windows (VSS, 72 h, WinRE only in preview, BitLocker recovery key, vssadmin, Off by default on managed devices); Cloud rebuild (Settings > System > Recovery > Rebuild PC, WinRE Troubleshoot > Cloud rebuild, Remove files / Remove & sanitize files, target state screen, OOBE + Autopilot + Backup for Organizations after rebuild, CSP Execute not supported via custom OMA-URI, error codes 0x800704C6/0xc1900200/0xc1900224, power required); Windows settings backup and restore (Windows Backup app Back up, restore page in OOBE needs Entra join + user-driven Autopilot, restore summary under Settings > Accounts > Windows backup, ~1 h after restore); Windows Autopilot Reset (keeps join/enrollment, primary user removed on remote reset, not hybrid); Intune device actions (Fresh Start, Wipe incl. doWipeProtected overwrites free space, Retire); Windows device recovery framework (QMR). Task \Microsoft\Windows\Setup\PITRTask found on CL3 by Michael 2026-12-18. PITRTask has RunOnlyIfIdle (idle 2 min, wait 30 min): Start-ScheduledTask waits for idle and created nothing, Run in Task Scheduler and COM RunEx flag 2 (TASK_RUN_IGNORE_CONSTRAINTS) ignore the condition and create the point at once (Michael 2026-12-18, both tested). Lab 2026-12-18 (Michael): Cloud rebuild with 3 GB RAM failed 0xC1900200 (Learn: below Windows 11 minimum requirements), 4 GB hot-added fixed it. VERIFY on the pod: PITR restore point appears with a 60-min policy; UAC/admin needed for Rebuild PC; Cloud rebuild on Hyper-V (vTPM, WinRE network, drivers from WU) and its duration; restore summary label; whether Autopilot Reset keeps the PITR points. -->
+<!-- Sources: Learn – Point-in-time restore for Windows (VSS, 72 h, WinRE only in preview, BitLocker recovery key, vssadmin, Off by default on managed devices); Cloud rebuild (Settings > System > Recovery > Rebuild PC, WinRE Troubleshoot > Cloud rebuild, Remove files / Remove & sanitize files, target state screen, OOBE + Autopilot + Backup for Organizations after rebuild, CSP Execute not supported via custom OMA-URI, error codes 0x800704C6/0xc1900200/0xc1900224, power required); Windows settings backup and restore (Windows Backup app Back up, restore page in OOBE needs Entra join + user-driven Autopilot, restore summary under Settings > Accounts > Windows backup, ~1 h after restore); Windows Autopilot Reset (keeps join/enrollment, primary user removed on remote reset, not hybrid); Intune device actions (Fresh Start, Wipe incl. doWipeProtected overwrites free space, Retire); Windows device recovery framework (QMR). Task \Microsoft\Windows\Setup\PITRTask found on CL3 by Michael 2026-12-18. PITRTask has RunOnlyIfIdle (idle 2 min, wait 30 min): Start-ScheduledTask waits for idle and created nothing, Run in Task Scheduler and COM RunEx flag 2 (TASK_RUN_IGNORE_CONSTRAINTS) ignore the condition and create the point at once (Michael 2026-12-18, both tested). Lab 2026-12-18 (Michael): Cloud rebuild on CL3 with 3 GB RAM failed 0xC1900200 (Learn: below Windows 11 minimum requirements); with 4 GB hot-added it installed and then failed 0x8007000E (ERROR_OUTOFMEMORY, not on the Learn error list) -> Rung 3 moved to CL5 (6 GB, Lab 0.1), in parallel with Rung 2; CL3 wiped right after Rung 2 for Lab 10.1. VERIFY: Cloud rebuild on CL5 with 6 GB; Windows Backup on by default on the CL5 image. VERIFY on the pod: PITR restore point appears with a 60-min policy; UAC/admin needed for Rebuild PC; Cloud rebuild on Hyper-V (vTPM, WinRE network, drivers from WU) and its duration; restore summary label; whether Autopilot Reset keeps the PITR points. -->
