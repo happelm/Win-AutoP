@@ -101,7 +101,7 @@ lab:
 13. Deploy the task sequence to the collection: Purpose **Available**, make available to **Only Configuration Manager clients**, user experience **Show Task Sequence progress**.
 14. On CL1, sign in as User1. In **Software Center** → Operating Systems (refresh with Configuration Manager → Actions → **Machine Policy Retrieval & Evaluation Cycle** if nothing is listed) → `Autopilot for existing devices – Existing` → **Install** → confirm.
 
-    > **While you wait (15–30 minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and deletes `unattend.xml` – the first boot goes straight into OOBE. Which of CL1's AD and ConfigMgr records will be stale after this lab?
+    > **While you wait (a few minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and deletes `unattend.xml` – the first boot goes straight into OOBE. Which of CL1's AD and ConfigMgr records will be stale after this lab?
 
 15. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** – no enrollment status page appears, CL1 goes straight to the desktop.
 
