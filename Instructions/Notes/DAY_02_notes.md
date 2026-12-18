@@ -17,13 +17,6 @@ title: 'Day 2 notes – Migrate, customize, operate'
 - Troubleshoot in phase order: registration → profile → join → enrollment → ESP. The diagnostics page and the MDM diagnostics CAB cover most cases.
 - Deregister in the documented order before a device leaves the organization.
 
-## Morning check
-
-- Expected Autopilot registrations: CL3 (`Finance`), CL5 (`Austria`), CL1 (`Existing`, no profile) – and none for CL4.
-- CL4 has no registration because device preparation doesn't import a hash. It was let in by its corporate identifier, the policy came with User2.
-
-Sources: Learn – [Compare Windows Autopilot device preparation and Windows Autopilot](https://learn.microsoft.com/autopilot/device-preparation/compare)
-
 ## 6. Userless and pre-provisioned
 
 ### Self-deploying mode
