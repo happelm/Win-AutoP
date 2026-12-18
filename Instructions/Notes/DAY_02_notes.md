@@ -28,7 +28,7 @@ title: 'Day 2 notes – Migrate, customize, operate'
 
 ### Pre-provisioning
 
-1. **Technician flow** – Windows key five times in OOBE, TPM attestation, Entra join, enrollment, device ESP. Device-context Win32 and LOB apps install here; the device is renamed here (Entra join).
+1. **Technician flow** – Windows key five times in OOBE. The screen shows profile, assigned user and a QR code with the Autopilot ID; change the device in Intune, then **Refresh** before you continue. Then TPM attestation, Entra join, enrollment, device ESP. Device-context Win32 and LOB apps install here; the device is renamed here (Entra join).
 2. **Reseal** – the device shuts down, ready to ship.
 3. **User flow** – user signs in, account setup, desktop.
 
@@ -55,8 +55,8 @@ Sources: Learn – [Windows Autopilot self-deploying mode](https://learn.microso
 - The JSON doesn't register the device – register it before or after, or the next reset is a plain OOBE.
 - No updates, no apps, no BitLocker in the task sequence – Intune does that after OOBE.
 - With personal enrollment blocked, a device registered in Windows Autopilot enrolls without a corporate identifier (lab observation); unregistered devices need one.
-- User data: OneDrive known folders before the wipe. Settings: Windows Backup for Organizations restores them in OOBE (Entra join, user-driven only).
-- Lab 7.1: the pod ConfigMgr has no Windows 11 image – the sysprepped VHDX on the lab host is captured with `New-WindowsImage` and copied into SCCM with `Copy-VMFile`.
+- User data: OneDrive known folders before the wipe. Settings: Windows settings backup and restore brings them back in OOBE (Entra join, user-driven only).
+- Lab 6.0 + 7.1: the pod ConfigMgr has no Windows 11 image – the sysprepped VHDX on the lab host is captured with `New-WindowsImage` and copied into SCCM with `Copy-VMFile`; the speed-up task sequence ran in 5–7 minutes (lab observation).
 
 ### Hybrid join with Autopilot
 
@@ -68,9 +68,10 @@ Sources: Learn – [Windows Autopilot self-deploying mode](https://learn.microso
 
 - Flow: Entra join and enrollment → Intune asks the connector for an offline domain join blob → the connector creates the computer object → the blob goes back to the device → restart → domain sign-in.
 - Expect two Entra device objects for one device, no Autopilot Reset (wipe, allow up to 24 hours before redeploying), no ConfigMgr client during hybrid user-driven provisioning.
-- Connector events: Event Viewer → Applications and Services Logs → Microsoft → Intune → ODJConnectorService.
+- Connector events: Event Viewer → Applications and Services Logs → Microsoft → Intune → ODJConnectorService. An empty log means no request arrived – check the domain join profile assignment first.
+- The account setup phase of the ESP pops up sign-in windows until device sync has completed the hybrid join. Lab 7.2 turns the user ESP off (`SkipUserStatusPage`). About 10 minutes after the first sign-in the hybrid join is done; sign in again and single sign-on works (lab observation).
 
-Sources: Learn – [Windows Autopilot deployment for existing devices](https://learn.microsoft.com/autopilot/existing-devices) · [Enable backup and restore for Windows devices](https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore) · [Deploy Microsoft Entra hybrid joined devices with Intune and Windows Autopilot](https://learn.microsoft.com/autopilot/windows-autopilot-hybrid) · [Create and assign a user-driven hybrid join Autopilot profile](https://learn.microsoft.com/autopilot/tutorial/user-driven/hybrid-azure-ad-join-autopilot-profile) · [Configure device sync with Microsoft Entra Cloud Sync](https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/device-sync) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues)
+Sources: Learn – [Windows Autopilot deployment for existing devices](https://learn.microsoft.com/autopilot/existing-devices) · [Enable backup and restore for Windows devices](https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore) · [Deploy Microsoft Entra hybrid joined devices with Intune and Windows Autopilot](https://learn.microsoft.com/autopilot/windows-autopilot-hybrid) · [Create and assign a user-driven hybrid join Autopilot profile](https://learn.microsoft.com/autopilot/tutorial/user-driven/hybrid-azure-ad-join-autopilot-profile) · [Configure device sync with Microsoft Entra Cloud Sync](https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/device-sync) · [Troubleshoot the Enrollment Status Page](https://learn.microsoft.com/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp) · [Windows Autopilot known issues](https://learn.microsoft.com/autopilot/known-issues)
 
 ## 8. Community customizations
 
@@ -85,6 +86,8 @@ Sources: Learn – [Windows Autopilot deployment for existing devices](https://l
 - Community project by Michael Niehaus (MIT license). Since 4.0 a PowerShell module with a JSON project (`AutopilotBranding.json`), a builder UI (`ShowBuilder.cmd`), a headless builder (`makeapp.cmd`) and a web builder.
 - About 40 tasks (`*-AB*` cmdlets): wallpaper, lock screen, time zone, Start alignment, Widgets, search box, provisioned app removal, OEM info, registered owner, first sign-in animation, optional WinGet packages.
 - Deploy as Win32 app in system context, blocking app in the ESP. The script makes no changes once OOBE is complete, unless started with `-Force`. Log: `%ProgramData%\Microsoft\AutopilotBranding`.
+- Package the `Output` folder with the Win32 Content Prep Tool – the `.intunewin` from `makeapp.cmd` didn't upload in our tenant (lab observation). `Disable-ABDesktopSpotlight` keeps Spotlight from replacing the wallpaper.
+- A required app that isn't on the ESP blocking list installs only after the ESP (user-driven) – that's how Lab 8.1 keeps the language pack out of the way.
 - Watch outs: .NET 3.5 fails on Windows 11 24H2 with `0x80070020` (off by default); long update and download tasks can push the ESP past its timeout; review the app removal list.
 
 ### Autopilot companion
@@ -95,10 +98,13 @@ Sources: Learn – [Windows Autopilot deployment for existing devices](https://l
 | Action | Microsoft Graph |
 |---|---|
 | Find by serial | `GET windowsAutopilotDeviceIdentities` with `contains(serialNumber,'…')` |
+| Find by group tag | `contains(groupTag,'…')`, exact match in the client – `groupTag eq` returns HTTP 400 (lab observation) |
+| Pre-provisioning QR code | JSON with `ZtdId` = id of the Autopilot device: `GET windowsAutopilotDeviceIdentities/{ZtdId}` (community: Mike Meier's companion) |
 | Set group tag, display name, user | `POST …/{id}/updateDeviceProperties` |
 | Permission | `DeviceManagementServiceConfig.ReadWrite.All` (delegated) |
 
 - Field quirk: `$select` on `windowsAutopilotDeviceIdentities` returned HTTP 500 in our tenant; `$filter` with `contains` works.
+- Name and user changes take effect the next time the device runs OOBE – on the pre-provisioning screen after **Refresh**.
 
 Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/mtniehaus/AutopilotBranding) · Learn – [updateDeviceProperties](https://learn.microsoft.com/graph/api/intune-enrollment-windowsautopilotdeviceidentity-updatedeviceproperties?view=graph-rest-1.0) · [windowsAutopilotDeviceIdentity resource type](https://learn.microsoft.com/graph/api/resources/intune-enrollment-windowsautopilotdeviceidentity?view=graph-rest-1.0)
 
@@ -111,7 +117,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 | Quick machine recovery | WinRE fetches a fix from Windows Update when Windows doesn't boot | Automatic after boot failures | Everything |
 | Point-in-time restore (preview) | Rolls the whole PC back to a VSS restore point, at most 72 hours | User or admin in WinRE, BitLocker key needed | State of the restore point |
 | Autopilot Reset | Removes user data, apps and settings, reapplies the configuration | Intune or Ctrl+Win+R | Entra join, enrollment, Wi-Fi |
-| Wipe | Factory reset from the recovery image | Intune | Nothing local |
+| Wipe | Reset this PC (Remove everything) | Intune | Nothing personal; language packs a user used stay |
 | Cloud rebuild | Reinstalls Windows with image and drivers from Windows Update, then OOBE and Autopilot | Settings → System → Recovery → **Rebuild PC**, WinRE, Recovery CSP | Nothing local; settings come back with Windows settings backup and restore |
 
 - Point-in-time restore is Off by default on managed devices; Recovery CSP `PointInTimeRestore` sets frequency and retention in minutes. Frequency and retention need Enterprise per the point-in-time restore page (the CSP also lists Pro and Education).
@@ -139,7 +145,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 - Self-deploying and pre-provisioned devices: delete the device record before redeploying.
 - Leaving the organization: deregister, remove device association on the device.
 
-Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
+Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [How push-button reset features work](https://learn.microsoft.com/windows-hardware/manufacture/desktop/how-push-button-reset-features-work) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association) · [Deregister a device](https://learn.microsoft.com/autopilot/registration-overview#deregister-a-device)
 
 ## 10. Troubleshooting
 
