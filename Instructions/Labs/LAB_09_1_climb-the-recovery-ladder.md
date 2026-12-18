@@ -21,10 +21,11 @@ lab:
 
    ```powershell
    reagentc.exe /info
+   Start-ScheduledTask -TaskPath '\Microsoft\Windows\Setup\' -TaskName 'PITRTask'
    vssadmin list shadows
    ```
 
-   **Windows RE status** must be **Enabled** – every rung in this lab runs in WinRE. If it shows Disabled, run `reagentc.exe /enable`. `vssadmin` lists at least one shadow copy: a restore point from the policy of Lab 6.0. Settings → System → Recovery → **Point-in-time restore** → **View or edit** shows it with date and time.
+   **Windows RE status** must be **Enabled** – every rung in this lab runs in WinRE. If it shows Disabled, run `reagentc.exe /enable`. `PITRTask` creates a fresh restore point; `vssadmin` lists it (run it again after a minute if not). Settings → System → **Restore** shows it with date and time.
 
 2. Intune admin center → Devices → Windows → CL3 (`FIN-…`): note **Primary user**, **Enrolled date** and the Entra device ID. Under **Recovery keys** you find the BitLocker recovery key – you need it for the restore in Rung 1.
 
@@ -93,4 +94,4 @@ lab:
 
 **Note:** Point-in-time restore is a preview and needs the BitLocker key; Cloud rebuild can't be started from Intune yet – only locally or by the Recovery CSP.
 
-<!-- Sources: Learn – Point-in-time restore for Windows (VSS, 72 h, WinRE only in preview, BitLocker recovery key, vssadmin, Off by default on managed devices); Cloud rebuild (Settings > System > Recovery > Rebuild PC, WinRE Troubleshoot > Cloud rebuild, Remove files / Remove & sanitize files, target state screen, OOBE + Autopilot + Backup for Organizations after rebuild, CSP Execute not supported via custom OMA-URI, error codes 0x800704C6/0xc1900200/0xc1900224, power required); Windows settings backup and restore (Windows Backup app Back up, restore page in OOBE needs Entra join + user-driven Autopilot, restore summary under Settings > Accounts > Windows backup, ~1 h after restore); Windows Autopilot Reset (keeps join/enrollment, primary user removed on remote reset, not hybrid); Intune device actions (Fresh Start, Wipe incl. doWipeProtected overwrites free space, Retire); Windows device recovery framework (QMR). VERIFY on the pod: PITR restore point appears with a 60-min policy; UAC/admin needed for Rebuild PC; Cloud rebuild on Hyper-V (vTPM, WinRE network, drivers from WU) and its duration; restore summary label; whether Autopilot Reset keeps the PITR points. -->
+<!-- Sources: Learn – Point-in-time restore for Windows (VSS, 72 h, WinRE only in preview, BitLocker recovery key, vssadmin, Off by default on managed devices); Cloud rebuild (Settings > System > Recovery > Rebuild PC, WinRE Troubleshoot > Cloud rebuild, Remove files / Remove & sanitize files, target state screen, OOBE + Autopilot + Backup for Organizations after rebuild, CSP Execute not supported via custom OMA-URI, error codes 0x800704C6/0xc1900200/0xc1900224, power required); Windows settings backup and restore (Windows Backup app Back up, restore page in OOBE needs Entra join + user-driven Autopilot, restore summary under Settings > Accounts > Windows backup, ~1 h after restore); Windows Autopilot Reset (keeps join/enrollment, primary user removed on remote reset, not hybrid); Intune device actions (Fresh Start, Wipe incl. doWipeProtected overwrites free space, Retire); Windows device recovery framework (QMR). Task \Microsoft\Windows\Setup\PITRTask found on CL3 by Michael 2026-12-18. VERIFY on the pod: Start-ScheduledTask PITRTask creates a restore point on demand; PITR restore point appears with a 60-min policy; UAC/admin needed for Rebuild PC; Cloud rebuild on Hyper-V (vTPM, WinRE network, drivers from WU) and its duration; restore summary label; whether Autopilot Reset keeps the PITR points. -->
