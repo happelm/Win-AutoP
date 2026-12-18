@@ -112,7 +112,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 
 ### The recovery ladder
 
-| Rung | What it does | Started by | What remains |
+| Action | What it does | Started by | What remains |
 |---|---|---|---|
 | Quick machine recovery | WinRE fetches a fix from Windows Update when Windows doesn't boot | Automatic after boot failures | Everything |
 | Point-in-time restore (preview) | Rolls the whole PC back to a VSS restore point, at most 72 hours | User or admin in WinRE, BitLocker key needed | State of the restore point |
