@@ -29,7 +29,7 @@ lab:
    | Hide change account options | Hide |
    | User account type | Standard |
    | Allow pre-provisioned deployment | No |
-   | Language (Region) | Operating system default |
+   | Language (Region) | German (Austria) |
    | Automatically configure keyboard | Yes |
    | Apply device name template | Yes |
    | Enter a name | {% raw %}`EXS-%RAND:5%`{% endraw %} |
