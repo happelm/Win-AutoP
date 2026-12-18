@@ -103,7 +103,7 @@ lab:
 
     > **While you wait (15–30 minutes):** Follow the task sequence steps. The device restarts into WinPE, wipes the disk, applies Windows, copies the JSON to `C:\Windows\Provisioning\Autopilot\` and deletes `unattend.xml` – the first boot goes straight into OOBE. Which of CL1's AD and ConfigMgr records will be stale after this lab?
 
-15. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** and follow the enrollment status page to the desktop.
+15. CL1 restarts into OOBE. The pages of the profile are skipped, the work account page shows your branding. Sign in as **User1** – no enrollment status page appears, CL1 goes straight to the desktop.
 
 ## Check the result
 
@@ -126,8 +126,16 @@ lab:
 - [ ] CL1 is enrolled in Intune as corporate device with primary user User1
 - [ ] CL1 stays a registered Autopilot device (from Lab 3.2) – after the next reset it runs Autopilot again
 - [ ] You can name the stale records CL1 left behind
+- [ ] You can explain why CL1 showed no enrollment status page
 
 **Note:** The JSON file only makes the deployment available once. It doesn't register the device. A device that is reset later runs Autopilot again only if it is registered – CL1 is, since Lab 3.2. In production, register the device before or right after the migration (Learn: Windows Autopilot deployment for existing devices – Register device).
+
+<details markdown="1">
+<summary>Answer: why no enrollment status page</summary>
+
+`ESP-Finance` and `ESP-Austria` are assigned to the groups of other group tags. CL1 (`Existing`) only gets the default ESP, and the default ESP doesn't show app and profile progress.
+
+</details>
 
 **Note:** CL1 left the domain, but its computer object in `OU=Cloud` and its ConfigMgr record stay. Clean them up in Lab 10.2.
 
