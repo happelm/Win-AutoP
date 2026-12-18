@@ -44,7 +44,7 @@ Pre-provisioning, self-deploying mode and device association need a physical dev
 
 | Demo | |
 |---|---|
-| [Pre-provisioning](Instructions/Demos/pre-provisioning.html) | technician flow, reseal, user flow |
+| [Pre-provisioning](Instructions/Demos/pre-provisioning.html) | technician flow, QR code with the companion, reseal, user flow |
 | [Self-deploying mode](Instructions/Demos/self-deploying-mode.html) | userless kiosk or shared device |
 | [Device association](Instructions/Demos/device-association.html) | device preparation with a TPM-backed tenant marker |
 

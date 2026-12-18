@@ -35,7 +35,6 @@ lab:
 
 7. Select **Save**, wait a few minutes, then **Refresh**.
 8. Check the result in the Intune admin center → **Devices** → **Windows** → **Enrollment** → **Devices** (Windows Autopilot).
-9. Optional, if one of your registered VMs waits at the OOBE sign-in page: click into the VM and press the Windows key five times → **Pre-provision with Windows Autopilot**. The screen shows a QR code with the Autopilot ID of the device. In the companion select **Scan barcode**, hold the QR code (on screen or on a phone photo) in front of the camera and tap the chip **Autopilot QR · …** – the companion opens the device. Don't continue on the VM: pre-provisioning needs a physical TPM, turn the VM off.
 
 ### Checkpoint
 
