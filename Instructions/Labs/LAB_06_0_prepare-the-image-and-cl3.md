@@ -11,7 +11,7 @@ lab:
 
 > **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
 
-**Goal:** Start the Windows 11 image capture for Lab 7.1 and switch on the recovery features for CL3 that Lab 9.1 needs.
+**Goal:** Start the Windows 11 image capture for Lab 7.1 and switch on point-in-time restore and the restore page for CL3 that Lab 9.1 needs.
 
 ## Start the image capture
 
@@ -31,29 +31,19 @@ lab:
 
 ## Prepare CL3 for Lab 9.1
 
-2. Point-in-time restore isn't in the settings catalog yet. Intune admin center → Devices → Windows → Configuration → **Create** → New policy → Windows 10 and later → Templates → **Custom**. Name `CL3 Point-in-time restore`. Add four OMA-URI settings:
+2. Point-in-time restore isn't in the settings catalog yet – a script creates the custom profile `CL3 Point-in-time restore` and assigns it to `Autopilot-Finance`. On the lab host, right-click Start → **Terminal**, sign in with your tenant admin when asked:
 
-   | Name | OMA-URI | Data type | Value |
-   |---|---|---|---|
-   | Enable point-in-time restore | `./Vendor/MSFT/Recovery/PointInTimeRestore/EnablePointInTimeRestore` | Boolean | True |
-   | Restore point frequency | `./Vendor/MSFT/Recovery/PointInTimeRestore/SetRestorePointFrequency` | Integer | 60 |
-   | Restore point retention | `./Vendor/MSFT/Recovery/PointInTimeRestore/SetRestorePointRetention` | Integer | 1440 |
-   | Maximum disk usage | `./Vendor/MSFT/Recovery/PointInTimeRestore/SetMaxDiskUsage` | Integer | 10240 |
+   ```powershell
+   PowerShell.exe -ExecutionPolicy Bypass -File 'C:\Win-AutoP\Win-AutoP-main\Labfiles\Recovery\New-PointInTimeRestoreProfile.ps1'
+   ```
 
-   **Assignments** → Included groups → **Add groups** → `Autopilot-Finance`. Then **Create**.
-3. Configuration → **Create** → New policy → Windows 10 and later → **Settings catalog**. Name `CL3 Windows Backup`. Search the settings picker for `Windows Backup`:
-
-   | Setting | Value |
-   |---|---|
-   | Administrative Templates → Windows Components → Sync your settings → Enable Windows Backup | Enabled |
-
-   **Assignments** → Included groups → **Add groups** → `Autopilot-Finance`. Then **Create**.
-4. Devices → Device onboarding → Enrollment → **Windows Backup and Restore** → **Show restore page** = **On** → **Save**. This tenant-wide setting only reaches devices at enrollment – CL3 gets it when it enrolls again in Lab 9.1.
-5. On CL3: Settings → Accounts → Access work or school → work account → Info → **Sync**. After a few minutes Settings → System → **Restore** shows point-in-time restore **On**.
+   Intune admin center → Devices → Windows → Configuration → `CL3 Point-in-time restore`: four OMA-URI settings under `./Vendor/MSFT/Recovery/PointInTimeRestore` (enable, frequency 60 min, retention 1440 min, max disk 10240 MB).
+3. Devices → Device onboarding → Enrollment → **Windows Backup and Restore** → **Show restore page** = **On** → **Save**. This tenant-wide setting only reaches devices at enrollment – CL3 gets it when it enrolls again in Lab 9.1.
+4. On CL3: Settings → Accounts → Access work or school → work account → Info → **Sync**. After a few minutes Settings → System → **Restore** shows point-in-time restore **On**.
 
 ### Checkpoint
 
 - [ ] Point-in-time restore is On for CL3 and **Show restore page** is On in the tenant
 - [ ] `C:\Files\Win11.wim` exists on the lab host and the copy into SCCM is running or finished
 
-<!-- Sources: Point-in-time restore for Windows + Recovery CSP PointInTimeRestore (Enable, SetRestorePointFrequency/Retention in minutes, SetMaxDiskUsage 2048-51200 MB, Off by default on managed devices, 26100/26200.8737+); Windows settings backup and restore (Enable Windows Backup under Administrative Templates\Windows Components\Sync your settings, backup every 8 days or manual, Show restore page = tenant enrollment setting applied only at enrollment). Custom OMA-URI: community (Peter van der Woude, 'Configuring Point-in-time restore in Windows' – not yet in settings catalog, device page Settings > System > Restore); Learn CSP marks the PointInTimeRestore node Atomic Required. VERIFY: custom profile applies despite the atomic node; whether a 60-minute frequency is honored.; image capture: New-WindowsImage, Copy-VMFile (Hyper-V guest services); VHDX on the lab host, sysprepped (Michael 2026-12-08/18). -->
+<!-- Sources: Point-in-time restore for Windows + Recovery CSP PointInTimeRestore (Enable, SetRestorePointFrequency/Retention in minutes, SetMaxDiskUsage 2048-51200 MB, Off by default on managed devices, 26100/26200.8737+); Windows settings backup and restore (backup default-on from 26H2 – no Enable Windows Backup policy needed, Michael 2026-12-18; Show restore page = tenant enrollment setting applied only at enrollment). Script New-PointInTimeRestoreProfile.ps1 (Graph v1.0 windows10CustomConfiguration + assign, untested). Custom OMA-URI: community (Peter van der Woude, 'Configuring Point-in-time restore in Windows' – not yet in settings catalog, device page Settings > System > Restore); Learn CSP marks the PointInTimeRestore node Atomic Required. VERIFY: custom profile applies despite the atomic node; whether a 60-minute frequency is honored.; image capture: New-WindowsImage, Copy-VMFile (Hyper-V guest services); VHDX on the lab host, sysprepped (Michael 2026-12-08/18). -->

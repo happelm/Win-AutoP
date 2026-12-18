@@ -116,7 +116,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 
 - Point-in-time restore is Off by default on managed devices; Recovery CSP `PointInTimeRestore` sets frequency and retention in minutes.
 - Cloud rebuild: *Remove & sanitize files* asks the storage hardware for a secure erase (October 2026 non-security update). Starting it with a custom OMA-URI isn't supported yet.
-- Windows settings backup and restore (formerly Windows Backup for Organizations): backup policy *Enable Windows Backup*, backup every eight days or manually; restore page in OOBE needs **Show restore page** = On (tenant setting, applied at enrollment), Entra join and user-driven Autopilot.
+- Windows settings backup and restore (formerly Windows Backup for Organizations): backup on by default from Windows 11 26H2 (policy *Enable Windows Backup* for older versions), backup every eight days or manually; restore page in OOBE needs **Show restore page** = On (tenant setting, applied at enrollment), Entra join and user-driven Autopilot.
 
 ### Autopilot Reset
 

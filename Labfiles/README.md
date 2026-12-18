@@ -7,3 +7,4 @@
 | `Language/Detect-DeviceLanguage.ps1` | 4.2 | Detection script for that app |
 | `Language/Detect-LanguagePack-fr-FR.ps1` | 4.2 (optional) | Detection script for the self-service app *French language pack* (same package, `-Language fr-FR -InstallOnly`) |
 | `DevicePreparation/DP-OobeSettings.ps1` | 5.1 | Platform script in the device preparation policy: marker file plus `AutoAcceptSsoPermission` (no EEA single sign-on prompt in the Company Portal) |
+| `Recovery/New-PointInTimeRestoreProfile.ps1` | 6.0 | Creates the custom profile *CL3 Point-in-time restore* (four Recovery CSP OMA-URI settings) with Microsoft Graph and assigns it to `Autopilot-Finance` |
