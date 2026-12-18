@@ -234,7 +234,25 @@ title: 'Autopilot companion'
   }
 
   function term() { return $('q').value.trim().replace(/["\\]/g, ''); }
+  // QR code of the Windows 11 pre-provisioning screen (Win x5): JSON with Version, Id, ZtdId, PKID, SerialNumber, ...
+  // ZtdId = id of windowsAutopilotDeviceIdentity (community: mikemdm Autopilot Companion, flow Get-Autopilot-Devices-WhiteGlove)
+  function apQr(raw) {
+    try { var j = JSON.parse(String(raw).trim()); return (j && (j.ZtdId || j.SerialNumber)) ? j : null; } catch (e) { return null; }
+  }
+  async function findQr(j, scanned) {
+    setMsg($('findMsg'), 'Searching …'); $('results').innerHTML = ''; show('bulkBar', false); show('detailBox', false);
+    try {
+      var d = null;
+      if (j.ZtdId) { try { d = await graph('GET', AP + '/' + encodeURIComponent(j.ZtdId)); } catch (e) { d = null; } }
+      if (!d && j.SerialNumber) { $('q').value = j.SerialNumber; return findSerial(scanned); }
+      if (!d) { setMsg($('findMsg'), 'No Autopilot device found for this QR code.', 'err'); return; }
+      list = [d]; render(); setMsg($('findMsg'), '1 device(s) from the pre-provisioning QR code.');
+      $('q').value = d.serialNumber || '';
+      if (scanned && $('stageOn').checked) { await stage(d); } else { openDevice(d.id); }
+    } catch (e) { setMsg($('findMsg'), e.message, 'err'); }
+  }
   async function findSerial(scanned) {
+    var qr = apQr($('q').value); if (qr) return findQr(qr, scanned);
     var s = term(); if (s.length < 3) { setMsg($('findMsg'), 'Type at least three characters of the serial number.', 'err'); return; }
     await find("contains(serialNumber,'" + odq(s) + "')", 'with "' + s + '" in the serial number');
     if (list.length !== 1) return;
@@ -304,7 +322,7 @@ title: 'Autopilot companion'
             var val = String(c.rawValue || '').trim();
             if (!val || seen[val]) return; seen[val] = true;
             if (navigator.vibrate) navigator.vibrate(40);
-            var b = document.createElement('button'); b.className = 'chip'; b.textContent = val; b.title = c.format; b.dataset.val = val;
+            var qj = apQr(val); var b = document.createElement('button'); b.className = 'chip'; b.textContent = qj ? 'Autopilot QR · ' + (qj.SerialNumber || qj.ZtdId) : val; b.title = c.format; b.dataset.val = val;
             $('chips').appendChild(b);
           });
         } catch (e) { lastErr = e && e.message ? e.message : String(e); } finally { busy = false; if (frames % 4 === 0 || lastErr) diag(); }
@@ -322,7 +340,7 @@ title: 'Autopilot companion'
   $('scanStop').addEventListener('click', stopScan);
   $('chips').addEventListener('click', function (e) {
     var val = e.target.dataset && e.target.dataset.val; if (!val) return;
-    stopScan(); $('q').value = val; findSerial(true);
+    stopScan(); var qj = apQr(val); if (qj) { findQr(qj, true); return; } $('q').value = val; findSerial(true);
   });
 
   // ---------- staging mode ----------
