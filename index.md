@@ -7,8 +7,6 @@ permalink: index.html
 
 Lab instructions for the two-day Windows Autopilot workshop. It follows SCMI as the next step, but stands on its own.
 
-> **Draft:** The course is being rebuilt. Day 1 labs are tested; Day 2 labs are drafts and haven't been run yet.
-
 ### Day 1 – Prepare, register, deploy
 
 By the end of Day 1 your users are synced, CL3 is a registered Autopilot device deployed user-driven, CL5 has been localized to German (Austria) during the ESP, CL1's hash comes from ConfigMgr, and CL4 is deployed with Autopilot device preparation.
@@ -34,7 +32,7 @@ By the end of Day 2 CL1 has left ConfigMgr as an Entra joined Autopilot device, 
 | 7.2 | [Deploy a hybrid joined device](Instructions/Labs/LAB_07_2_deploy-a-hybrid-joined-device.html) | 75 min (optional) |
 | 8.1 | [Brand the OOBE](Instructions/Labs/LAB_08_1_brand-the-oobe.html) | 45 min |
 | 8.2 | [Run the Autopilot companion](Instructions/Labs/LAB_08_2_run-the-autopilot-companion.html) | 20 min |
-| 9.1 | [Climb the recovery ladder](Instructions/Labs/LAB_09_1_climb-the-recovery-ladder.html) (draft) | 90 min |
+| 9.1 | [Climb the recovery ladder](Instructions/Labs/LAB_09_1_climb-the-recovery-ladder.html) | 90 min |
 | 10.1 | [Read the logs on a broken device](Instructions/Labs/LAB_10_1_read-the-logs-on-a-broken-device.html) | 45 min |
 
 ### Trainer demos

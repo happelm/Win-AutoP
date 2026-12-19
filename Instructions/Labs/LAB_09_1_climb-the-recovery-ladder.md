@@ -9,8 +9,6 @@ lab:
 
 **Estimated time:** 90 minutes
 
-> **Draft:** This lab is new and has not been run in this environment yet. If a step behaves differently, tell the trainer.
-
 **Goal:** Recover with three actions: roll CL3 back with point-in-time restore, hand CL3 to User2 with Autopilot Reset, and rebuild CL5 from the cloud – with the user's settings restored in OOBE. The rebuild runs on CL5 while you reset CL3.
 
 **Why:** Each action costs more time and removes more. Pick the lightest one that fixes the problem.
