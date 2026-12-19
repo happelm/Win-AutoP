@@ -42,6 +42,12 @@ Pre-provisioning, self-deploying mode and device association need a physical dev
 | [Self-deploying mode](Instructions/Demos/self-deploying-mode.md) | userless kiosk or shared device |
 | [Device association](Instructions/Demos/device-association.md) | device preparation with a TPM-backed tenant marker |
 
+### Tools
+
+| Tool | |
+|---|---|
+| [Autopilot companion](https://happelm.github.io/Win-AutoP/Toolbox/Companion/autopilot-companion.html) | find Autopilot devices by barcode, set group tag, user and name, pre-associate from the OOBE QR code, open on a phone |
+
 ### Day notes
 
 Summary of each day with sources – the slide content in reading form.
