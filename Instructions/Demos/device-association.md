@@ -34,7 +34,7 @@ title: 'Demo – Device association'
 7. Intune admin center → Devices → Enrollment → **Device association** → Devices → **Add** → upload the CSV (one device per CSV) → enter a unique **Associated device name** → on **Assign device preparation policy** select `DP-Associated` → **Add**. State: **Pre-associated**.
 8. On the device select **Next** in the Autopilot menu – the device finds its pre-association record and shows **Association complete**. In Intune the state changes to **Associated**.
 
-   Mention: instead of the CSV, the community web app [Autopilot QR](https://autopilotqr.app/) ([source](https://github.com/Simsen/AutopilotQR), MIT) scans the menu's QR code and pre-associates through Graph beta `importTenantAssociatedDevice` (community preview, not tested in this course).
+   Alternative without USB drive: on the phone open the [Autopilot companion](../../Toolbox/Companion/autopilot-companion.html) → **Scan barcode** → scan the menu's **Scan QR code** screen → select `DP-Associated` (**Load policies**) → **Pre-associate**. It uses the undocumented Graph beta call `importTenantAssociatedDevice`, ported from the community app [Autopilot QR](https://autopilotqr.app/) ([source](https://github.com/Simsen/AutopilotQR), MIT). No associated device name – the name template of the policy applies.
 
 ## Deploy
 

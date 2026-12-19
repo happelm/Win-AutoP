@@ -55,15 +55,18 @@ title: 'Autopilot companion'
   .ap .stage { border: 1px dashed #0078d4; border-radius: 6px; padding: 4px 12px 10px; margin: 12px 0; }
   .ap .stage label.inline { display: flex; gap: 6px; align-items: center; font-weight: 600; }
   .ap .userpick { margin-top: 4px; }
-  @media (max-width: 900px) { .ap .blade { max-height: none; } }
+  @media (max-width: 900px) { .ap .blade { max-height: none; } .ap .blades { flex-direction: column; overflow-x: visible; align-items: stretch; } .ap .blade, .ap .blade.wide { width: 100%; } }
   @media (max-width: 600px) { .ap button { padding: 9px 14px; } .ap input[type=text] { font-size: 16px; padding: 8px; } }
+  .ap .phone { margin-top: 12px; } .ap .phone svg { width: 220px; height: 220px; display: block; }
+  .ap .assoc-state { font-weight: 600; }
+  .ap select { font-size: 15px; padding: 6px; max-width: 100%; }
   .ap .warn { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
 </style>
 
 <div class="ap">
 <h1>Autopilot companion</h1>
 
-<p><strong>Draft:</strong> a browser-only page for the service desk and the staging bench. Scan the serial number barcode with the phone or tablet camera (or type it), then set the group tag, the assigned user and the device name before the device goes through OOBE. You sign in with your own account, so Intune RBAC applies and the Intune audit log shows you. Nothing is sent anywhere except to Microsoft sign-in and Microsoft Graph.</p>
+<p><strong>Draft:</strong> a browser-only page for the service desk and the staging bench. Scan the serial number barcode with the phone or tablet camera (or type it), then set the group tag, the assigned user and the device name before the device goes through OOBE. For Autopilot device preparation, scan the QR code of the OOBE menu (Windows key five times → Scan QR code) and pre-associate the device. You sign in with your own account, so Intune RBAC applies and the Intune audit log shows you. Nothing is sent anywhere except to Microsoft sign-in and Microsoft Graph.</p>
 
 <p class="warn">Community-style tool from this course, not a Microsoft product. Test it in a lab tenant first. The device name only applies to Microsoft Entra join profiles that use a name template.</p>
 
@@ -73,19 +76,24 @@ title: 'Autopilot companion'
     <div><label for="tenantId">Tenant ID <span class="hint">directory (tenant) ID of the app registration</span></label><input type="text" id="tenantId" autocomplete="off" spellcheck="false"></div>
     <div><label for="clientId">Client ID <span class="hint">application (client) ID</span></label><input type="text" id="clientId" autocomplete="off" spellcheck="false"></div>
   </div>
-  <p class="hint">Stored only in this browser (local storage). App registration: platform <strong>Single-page application</strong>, redirect URI <code id="redirectShow"></code>, delegated permissions <code>DeviceManagementServiceConfig.ReadWrite.All</code> and <code>User.ReadBasic.All</code>.</p>
+  <p class="hint conn">Stored only in this browser (local storage). App registration: platform <strong>Single-page application</strong>, redirect URI <code id="redirectShow"></code>, delegated permissions <code>DeviceManagementServiceConfig.ReadWrite.All</code> and <code>User.ReadBasic.All</code>; for the policy list in device association also <code>DeviceManagementConfiguration.Read.All</code> (asked only when you load the policies).</p>
   <div class="actions">
     <button class="primary" id="signIn">Sign in</button>
     <button id="signOut" class="hidden">Sign out</button>
+    <button id="phoneBtn" title="Shows a QR code that opens this page on a phone with tenant ID and client ID filled in">Open on phone</button>
     <span class="who" id="who"></span>
   </div>
   <div class="msg" id="setupMsg"></div>
+  <div class="phone hidden" id="phoneBox">
+    <div id="phoneQr"></div>
+    <p class="hint">Scan with the phone camera. The page opens with tenant ID and client ID filled in – only these two IDs are in the code, no password or token. Then sign in on the phone.</p>
+  </div>
 </fieldset>
 
 <div class="blades">
 <section class="blade hidden" id="searchBox">
   <header><h3>Find Autopilot devices</h3></header>
-  <label for="q">Serial number or group tag <span class="hint">part of the serial number, or the exact group tag</span></label>
+  <label for="q">Serial number or group tag <span class="hint">part of the serial number, or the exact group tag – or paste a QR code text</span></label>
   <input type="text" id="q" autocomplete="off" spellcheck="false">
   <p class="hint">A USB or Bluetooth barcode scanner works too: it types into this field and sends Enter.</p>
   <div class="actions">
@@ -96,7 +104,7 @@ title: 'Autopilot companion'
   </div>
   <div class="scan hidden" id="scanBox">
     <video id="video" playsinline muted></video>
-    <p class="hint">Point the camera at the label. Labels carry several barcodes – tap the serial number below.</p>
+    <p class="hint">Point the camera at the label or the OOBE QR code. Labels carry several barcodes – tap the serial number below.</p>
     <div class="chips" id="chips"></div>
     <p class="hint" id="scanDiag"></p>
     <div class="actions" style="margin-top:0"><button id="scanStop">Stop camera</button></div>
@@ -138,6 +146,22 @@ title: 'Autopilot companion'
   <table class="kv" id="detail"></table>
   <p class="hint">Changes reach the device the next time it downloads its profile. A device that already finished OOBE keeps its name and user.</p>
 </section>
+
+<section class="blade wide hidden" id="assocBox">
+  <header><h3 id="assocTitle">Device association</h3><button class="x" data-close="assocBox" title="Close">×</button></header>
+  <p class="hint">Autopilot device preparation: pre-associate this device with your tenant. Physical device with TPM 2.0 only. Uses the Graph beta call the Intune admin center makes (<code>tenantAssociatedDevices</code>) – not documented, may change.</p>
+  <table class="kv" id="assocInfo"></table>
+  <h4>In Intune</h4>
+  <p id="assocExisting" class="hint">Checking …</p>
+  <label for="assocPolicy">Device preparation policy <span class="hint">optional – without one, the policy of the user who signs in applies</span></label>
+  <select id="assocPolicy"><option value="">No policy – use the user's assignment</option></select>
+  <div class="actions" style="margin-top:4px"><button class="small" id="assocLoadPol">Load policies</button></div>
+  <div class="actions">
+    <button class="primary" id="assocGo">Pre-associate</button>
+  </div>
+  <div class="msg" id="assocMsg"></div>
+  <p class="hint">Then on the device: back to the menu and <strong>Next</strong> – or wait, the device associates itself when it connects in OOBE.</p>
+</section>
 </div>
 </div>
 
@@ -159,8 +183,17 @@ title: 'Autopilot companion'
   function load(k) { try { return localStorage.getItem('apc.' + k) || ''; } catch (e) { return ''; } }
   function isGuid(s) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s); }
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  // phones: blades stack vertically – bring a newly opened blade into view
+  function reveal(id) { if (window.matchMedia('(max-width: 900px)').matches) setTimeout(function () { $(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
   function odq(s) { return s.replace(/'/g, "''"); }
 
+  // Hand-off from a desktop: #connect=<tenantId>,<clientId> (not a secret; fragment never reaches a server)
+  (function () {
+    var m = /^#connect=([0-9a-f-]{36}),([0-9a-f-]{36})$/i.exec(location.hash);
+    if (!m || !isGuid(m[1]) || !isGuid(m[2])) return;
+    store('tenantId', m[1]); store('clientId', m[2]);
+    history.replaceState(null, '', location.pathname + location.search);
+  })();
   $('redirectShow').textContent = redirectUri;
   $('tenantId').value = load('tenantId');
   $('clientId').value = load('clientId');
@@ -179,16 +212,22 @@ title: 'Autopilot companion'
     show('signIn', !on); show('signOut', on); show('searchBox', on);
     $('who').textContent = on ? 'Signed in as ' + account.username : '';
     $('tenantId').disabled = on; $('clientId').disabled = on;
+    document.querySelector('#setup .row').classList.toggle('hidden', on);
+    document.querySelector('#setup .conn').classList.toggle('hidden', on);
+    show('phoneBtn', !on || window.matchMedia('(min-width: 900px)').matches);
+    var pending = null; try { pending = sessionStorage.getItem('apc.pendingLink'); sessionStorage.removeItem('apc.pendingLink'); } catch (e) {}
+    if (on && pending) openAssoc(pending, true);
     return true;
   }
 
-  async function token() {
-    try { return (await pca.acquireTokenSilent({ scopes: SCOPES, account: account })).accessToken; }
-    catch (e) { if (e instanceof msal.InteractionRequiredAuthError) { await pca.acquireTokenRedirect({ scopes: SCOPES, account: account }); } throw e; }
+  async function token(extra) {
+    var sc = extra ? SCOPES.concat(extra) : SCOPES;
+    try { return (await pca.acquireTokenSilent({ scopes: sc, account: account })).accessToken; }
+    catch (e) { if (e instanceof msal.InteractionRequiredAuthError) { await pca.acquireTokenRedirect({ scopes: sc, account: account }); } throw e; }
   }
 
-  async function graph(method, path, body) {
-    var headers = { Authorization: 'Bearer ' + await token() };
+  async function graph(method, path, body, extra) {
+    var headers = { Authorization: 'Bearer ' + await token(extra) };
     var opts = { method: method, headers: headers };
     if (body) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
     var r = await fetch(GRAPH + path, opts);
@@ -252,6 +291,7 @@ title: 'Autopilot companion'
     } catch (e) { setMsg($('findMsg'), e.message, 'err'); }
   }
   async function findSerial(scanned) {
+    if (isLink($('q').value)) return openAssoc($('q').value.trim());
     var qr = apQr($('q').value); if (qr) return findQr(qr, scanned);
     var s = term(); if (s.length < 3) { setMsg($('findMsg'), 'Type at least three characters of the serial number.', 'err'); return; }
     await find("contains(serialNumber,'" + odq(s) + "')", 'with "' + s + '" in the serial number');
@@ -322,7 +362,7 @@ title: 'Autopilot companion'
             var val = String(c.rawValue || '').trim();
             if (!val || seen[val]) return; seen[val] = true;
             if (navigator.vibrate) navigator.vibrate(40);
-            var qj = apQr(val); var b = document.createElement('button'); b.className = 'chip'; b.textContent = qj ? 'Autopilot QR · ' + (qj.SerialNumber || qj.ZtdId) : val; b.title = c.format; b.dataset.val = val;
+            var qj = apQr(val); var b = document.createElement('button'); b.className = 'chip'; b.textContent = isLink(val) ? 'Association QR · ' + linkSerial(val) : qj ? 'Autopilot QR · ' + (qj.SerialNumber || qj.ZtdId) : val; b.title = c.format; b.dataset.val = val;
             $('chips').appendChild(b);
           });
         } catch (e) { lastErr = e && e.message ? e.message : String(e); } finally { busy = false; if (frames % 4 === 0 || lastErr) diag(); }
@@ -340,7 +380,7 @@ title: 'Autopilot companion'
   $('scanStop').addEventListener('click', stopScan);
   $('chips').addEventListener('click', function (e) {
     var val = e.target.dataset && e.target.dataset.val; if (!val) return;
-    stopScan(); var qj = apQr(val); if (qj) { findQr(qj, true); return; } $('q').value = val; findSerial(true);
+    stopScan(); if (isLink(val)) { openAssoc(val); return; } var qj = apQr(val); if (qj) { findQr(qj, true); return; } $('q').value = val; findSerial(true);
   });
 
   // ---------- staging mode ----------
@@ -362,7 +402,7 @@ title: 'Autopilot companion'
   document.querySelector('.ap .blades').addEventListener('click', function (e) { var id = e.target.dataset && e.target.dataset.close; if (id) show(id, false); });
 
   async function openDevice(id) {
-    show('detailBox', true); setMsg($('actMsg'), 'Loading …'); $('detail').innerHTML = '';
+    show('detailBox', true); reveal('detailBox'); setMsg($('actMsg'), 'Loading …'); $('detail').innerHTML = '';
     try {
       var d = await graph('GET', AP + '/' + id);
       current = d;
@@ -438,6 +478,140 @@ title: 'Autopilot companion'
       try { await graph('POST', AP + '/' + picks[i].id + '/updateDeviceProperties', { groupTag: tag }); ok++; } catch (e) { fail++; }
     }
     setMsg($('findMsg'), ok + ' updated, ' + fail + ' failed. Search again in a few minutes to see the new tags.', fail ? 'err' : 'ok');
+  });
+
+
+  // ---------- device association (Autopilot device preparation) ----------
+  // OOBE menu (Windows key x5) -> Scan QR code: devicelink:/1/?sn=<serial>&data=<base64(gzip(JSON))>.
+  // Graph beta importTenantAssociatedDevice expects deviceLink = base64 of the long-key JSON that Windows writes
+  // to *.devicelink.csv. Parsing and conversion ported from AutopilotQR (community, Simon Eriksen,
+  // https://github.com/Simsen/AutopilotQR, MIT License, Copyright (c) 2026 Simon Eriksen).
+  var TAD = 'beta/deviceManagement/tenantAssociatedDevices';
+  var TAD_SEL = 'id,serialNumber,manufacturerName,modelName,associationState,devicePreparationPolicyId,preassociationDateTime';
+  var APDP_TEMPLATE = '70d256b3-6120-4f88-9e00-0972ec64fc83_1';
+  var CFG_SCOPE = ['DeviceManagementConfiguration.Read.All'];
+  var link = null, orgName = '';
+
+  function isLink(t) { return /^devicelink:\/1\/\?/i.test(String(t || '').trim()); }
+  function linkParams(t) {
+    var q = String(t).trim().replace(/^devicelink:\/1\/\?/i, ''), out = {};
+    q.split('&').forEach(function (part) { var i = part.indexOf('='); if (i > 0) out[part.slice(0, i)] = decodeURIComponent(part.slice(i + 1)); });
+    return out;
+  }
+  function linkSerial(t) { try { return linkParams(t).sn || '?'; } catch (e) { return '?'; } }
+  function guid(h) { h = String(h).toUpperCase(); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20, 32); }
+  function iso(v) { return new Date(Number(v) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z'); }
+  async function gunzip(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    var txt = await new Response(stream).text();
+    if (txt.length > 16384) throw new Error('QR data is unexpectedly large.');
+    return txt;
+  }
+  async function parseLink(t) {
+    var raw = String(t).trim();
+    if (raw.length > 4096) throw new Error('QR code is too large for a device association code.');
+    var prm = linkParams(raw);
+    if (!prm.sn || !prm.data) throw new Error('QR code is missing the serial number or the data.');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(prm.data)) throw new Error('QR data is not valid base64.');
+    var p = JSON.parse(await gunzip(prm.data)), di = p.di, dk = p.dlkd;
+    if (p.ver !== '1.0' || !di || !dk) throw new Error('Unsupported QR payload (version ' + p.ver + ').');
+    if (di.sn !== prm.sn) throw new Error('Serial number in the QR code does not match its data.');
+    var hex = /^[0-9a-fA-F]{32}$/;
+    if (!hex.test(di.sbu || '') || !hex.test(di.li || '') || !Array.isArray(di.kl) || !di.kl.length) throw new Error('Unsupported QR payload.');
+    var out = {
+      Version: p.ver,
+      DeviceLinkCreationTimeUtc: iso(p.dlict),
+      DeviceInfo: {
+        DeviceIdKeyList: di.kl.map(function (k) { var e = { KeyName: k.kn, KeyId: guid(k.id), KeyType: k.kt }; if (k.kp) e.KeyPub = k.kp; return e; }),
+        Manufacturer: di.man, ModelName: di.mod, SerialNumber: di.sn,
+        SmbiosUuid: guid(di.sbu), LinkId: guid(di.li), LinkIdCreationTimeUtc: iso(di.lict)
+      },
+      DeviceLinkKeyData: {
+        DeviceInfoSigningAlgorithm: dk.sa, DeviceInfoSigningKeyName: dk.skn, DeviceInfoSignature: dk.sig,
+        DeviceInfoSignaturePssHashSchemeAlgorithm: dk.pssAlg, DeviceInfoSignaturePssSaltLength: dk.pssSaltCb
+      }
+    };
+    var json = new TextEncoder().encode(JSON.stringify(out)), s = '';
+    for (var j = 0; j < json.length; j += 0x8000) s += String.fromCharCode.apply(null, json.subarray(j, j + 0x8000));
+    return { serial: di.sn, man: di.man, model: di.mod, linkId: guid(di.li), created: new Date(Number(p.dlict) * 1000), deviceLink: btoa(s), raw: raw };
+  }
+  var STATE = { preassociated: 'Pre-associated', associated: 'Associated', pendingRemoval: 'Pending removal' };
+  function stateText(d) { return (STATE[d.associationState] || d.associationState || '–') + (d.preassociationDateTime ? ' · since ' + fmtDate(d.preassociationDateTime) : ''); }
+
+  async function assocLookup(serial) {
+    var r = await graph('GET', TAD + '?$select=' + TAD_SEL + '&$top=100&$filter=' + encodeURIComponent("contains(serialNumber,'" + odq(serial) + "')"));
+    return (r.value || []).filter(function (d) { return (d.serialNumber || '').toLowerCase() === serial.toLowerCase(); });
+  }
+
+  async function openAssoc(text, restored) {
+    show('detailBox', false); show('assocBox', true); reveal('assocBox'); setMsg($('assocMsg'), restored ? 'Signed in again – the scanned device is still here.' : '', restored ? 'ok' : '');
+    $('assocInfo').innerHTML = ''; $('assocExisting').textContent = 'Checking …'; link = null;
+    try { link = await parseLink(text); }
+    catch (e) { $('assocExisting').textContent = ''; setMsg($('assocMsg'), 'Not a usable association QR code – ' + e.message, 'err'); return; }
+    $('assocTitle').textContent = link.serial;
+    var rows = [['Serial number', link.serial], ['Manufacturer', link.man], ['Model', link.model], ['QR code created', link.created.toLocaleString()], ['Link ID', link.linkId]];
+    $('assocInfo').innerHTML = rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+    try {
+      if (!orgName) { var o = await graph('GET', 'v1.0/organization?$select=displayName'); orgName = (o.value && o.value[0] && o.value[0].displayName) || ''; }
+      $('assocGo').textContent = 'Pre-associate with ' + (orgName || 'this tenant');
+      var ex = await assocLookup(link.serial);
+      $('assocExisting').textContent = ex.length ? 'Already in this tenant: ' + ex.map(stateText).join(', ') : 'Not associated with this tenant yet.';
+    } catch (e) { $('assocExisting').textContent = 'Could not read the association list – ' + e.message; }
+  }
+
+  $('assocLoadPol').addEventListener('click', async function () {
+    try { sessionStorage.setItem('apc.pendingLink', link ? link.raw : ''); } catch (e) {}
+    setMsg($('assocMsg'), 'Loading policies …');
+    try {
+      var f = "(technologies has 'enrollment') and (platforms eq 'windows10') and (TemplateReference/templateId eq '" + APDP_TEMPLATE + "') and (Templatereference/templateFamily eq 'enrollmentConfiguration')";
+      var path = 'beta/deviceManagement/configurationPolicies?$select=id,name&$filter=' + encodeURIComponent(f), pols = [];
+      while (path) { var r = await graph('GET', path, null, CFG_SCOPE); pols = pols.concat(r.value || []); path = r['@odata.nextLink'] ? r['@odata.nextLink'].replace(GRAPH, '') : null; }
+      pols.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      var sel = $('assocPolicy'), keep = sel.value;
+      sel.innerHTML = '<option value="">No policy – use the user\u2019s assignment</option>' + pols.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+      sel.value = keep;
+      setMsg($('assocMsg'), pols.length + ' device preparation polic' + (pols.length === 1 ? 'y' : 'ies') + ' loaded.', 'ok');
+    } catch (e) { setMsg($('assocMsg'), 'Policies could not be loaded – ' + e.message + (e.status === 403 ? ' (permission DeviceManagementConfiguration.Read.All missing)' : ''), 'err'); }
+  });
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  $('assocGo').addEventListener('click', async function () {
+    if (!link) return;
+    var btn = $('assocGo'); btn.disabled = true;
+    setMsg($('assocMsg'), 'Sending to Intune …');
+    try {
+      var body = { deviceLink: link.deviceLink }; if ($('assocPolicy').value) body.devicePreparationPolicyId = $('assocPolicy').value;
+      var d = await graph('POST', TAD + '/importTenantAssociatedDevice', body);
+      var id = d && d.id, end = Date.now() + 30000, last = d;
+      while (id && Date.now() < end) {
+        try { last = await graph('GET', TAD + '/' + encodeURIComponent(id) + '?$select=' + TAD_SEL); if (last.associationState === 'preassociated' || last.associationState === 'associated') break; }
+        catch (e) { if (e.status !== 404) throw e; }
+        await sleep(3000);
+      }
+      var okState = last && (last.associationState === 'preassociated' || last.associationState === 'associated');
+      $('assocExisting').textContent = last ? 'In this tenant: ' + stateText(last) : '';
+      setMsg($('assocMsg'), okState ? link.serial + ' is ' + stateText(last).toLowerCase() + '. Continue on the device.' : 'Import accepted, but the state is not Pre-associated yet – check Devices → Enrollment → Device association in a minute.', okState ? 'ok' : 'err');
+    } catch (e) {
+      var hint = e.status >= 500 ? ' The service refused the device – check TPM 2.0, Secure Boot, the Windows build and whether the device is associated with another tenant. A retry fails the same way.' : e.status === 403 ? ' Your account or the app lacks the permission.' : e.status === 400 ? ' Scan the QR code again – it may be outdated.' : '';
+      setMsg($('assocMsg'), 'Pre-association failed – ' + e.message + '.' + hint, 'err');
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- open on phone ----------
+  $('phoneBtn').addEventListener('click', async function () {
+    var t = $('tenantId').value.trim(), c = $('clientId').value.trim();
+    if (!isGuid(t) || !isGuid(c)) { setMsg($('setupMsg'), 'Enter tenant ID and client ID first.', 'err'); return; }
+    if (!$('phoneBox').classList.contains('hidden')) { show('phoneBox', false); return; }
+    try {
+      if (typeof window.qrcode === 'undefined') {
+        await new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = ok; sc.onerror = function () { bad(new Error('QR library could not be loaded')); }; document.head.appendChild(sc); });
+      }
+      var qr = window.qrcode(0, 'M'); qr.addData(redirectUri + '#connect=' + t + ',' + c); qr.make();
+      $('phoneQr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+      show('phoneBox', true);
+    } catch (e) { setMsg($('setupMsg'), e.message, 'err'); }
   });
 
   if (typeof msal === 'undefined') { setMsg($('setupMsg'), 'The sign-in library could not be loaded (cdn.jsdelivr.net blocked?).', 'err'); return; }

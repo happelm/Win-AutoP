@@ -103,6 +103,7 @@ Sources: Learn – [Windows Autopilot deployment for existing devices](https://l
 | Find by group tag | `contains(groupTag,'…')`, exact match in the client – `groupTag eq` returns HTTP 400 (lab observation) |
 | Pre-provisioning QR code | JSON with `ZtdId` = id of the Autopilot device: `GET windowsAutopilotDeviceIdentities/{ZtdId}` (community: Mike Meier's companion) |
 | Set group tag, display name, user | `POST …/{id}/updateDeviceProperties` |
+| Device association QR code (`devicelink:/1/?sn=…&data=…`) | `POST beta/deviceManagement/tenantAssociatedDevices/importTenantAssociatedDevice` with `deviceLink` – undocumented (community: AutopilotQR) |
 | Permission | `DeviceManagementServiceConfig.ReadWrite.All` (delegated) |
 
 - Field quirk: `$select` on `windowsAutopilotDeviceIdentities` returned HTTP 500 in our tenant; `$filter` with `contains` works.
