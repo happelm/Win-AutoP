@@ -112,7 +112,7 @@ Sources: community – [AutopilotBranding (Michael Niehaus)](https://github.com/
 
 ### The recovery ladder
 
-Decision path and the differences between the actions: [Appendix – Which recovery action?](../Appendix.html#which-recovery-action).
+Where the actions share a path and where they split: [Appendix – Recovery actions](../Appendix.html#recovery-actions--where-the-paths-split).
 
 | Action | What it does | Started by | What remains |
 |---|---|---|---|

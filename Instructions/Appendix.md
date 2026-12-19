@@ -23,19 +23,19 @@ Mouse wheel zooms at the pointer, drag moves the chart, double-click fits it aga
 
 Redrawn for Windows 11 after the Microsoft Windows 10 Autopilot flowchart (2019). BitLocker and Autopilot Reset aren't shown.
 
-## Which recovery action?
+## Recovery actions – where the paths split
 
-<div class="apzoom" tabindex="0" aria-label="Which recovery action – mouse wheel zooms, drag pans, double-click resets">
-  <img src="Media/windows-recovery-decision.svg" alt="Decision path for Windows recovery actions and what each action does" draggable="false">
+<div class="apzoom" tabindex="0" aria-label="Recovery actions – mouse wheel zooms, drag pans, double-click resets">
+  <img src="Media/windows-recovery-tree.svg" alt="Tree of Windows recovery actions: how Windows comes back, which option, where each path ends" draggable="false">
   <div class="apzoom-bar">
     <button type="button" data-z="in" title="Zoom in">+</button>
     <button type="button" data-z="out" title="Zoom out">−</button>
     <button type="button" data-z="reset" title="Fit">Fit</button>
-    <a href="Media/windows-recovery-decision.svg" target="_blank" rel="noopener" title="Open full size">↗</a>
+    <a href="Media/windows-recovery-tree.svg" target="_blank" rel="noopener" title="Open full size">↗</a>
   </div>
 </div>
 
-Decision path from top to bottom, then the differences between point-in-time restore, Autopilot Reset, Fresh Start, Wipe, Reset this PC and Cloud rebuild (Lab 9.1).
+From the problem on the left to the end state on the right: where point-in-time restore, Reinstall now, Fresh Start, Autopilot Reset, Wipe, Reset this PC and Cloud rebuild share a path and where they split (Lab 9.1).
 
 <style>
   .apzoom { position: relative; overflow: hidden; border: 1px solid #d0d7de; border-radius: 6px; height: 75vh; min-height: 420px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
