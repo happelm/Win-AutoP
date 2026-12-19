@@ -11,9 +11,9 @@ lab:
 
 **Goal:** CL3 stops in the Enrollment Status Page and Windows can't be used. Find the cause from the logs only – with Shift+F10 and community scripts loaded straight from the PowerShell Gallery.
 
-## Plant the fault
+## Prepare the failing deployment
 
-CL3 waits in OOBE since Lab 9.1. If it doesn't, wipe it now (Devices → Windows → CL3 → **Wipe** → **Reset device and remove all data**) and plant the fault while it resets.
+CL3 waits in OOBE since Lab 9.1. If it doesn't, wipe it now (Devices → Windows → CL3 → **Wipe** → **Reset device and remove all data**) and prepare the failing deployment while it resets.
 
 1. On the lab host, open **Windows PowerShell** as administrator and run:
 
