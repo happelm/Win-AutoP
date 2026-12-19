@@ -15,6 +15,8 @@ title: 'Day 2 notes – Migrate, customize, operate'
 - Community tools (AutopilotBranding, companions) fill real gaps. Read the code, pin the version, treat them like your own code.
 - Autopilot Reset keeps Entra join and Intune enrollment. Hybrid joined devices need a wipe.
 - Troubleshoot in phase order: registration → profile → join → enrollment → ESP. The diagnostics page and the MDM diagnostics CAB cover most cases.
+- Fresh Start, Autopilot Reset, Wipe and Reset this PC are all push-button resets – they take about the same time. Only Cloud rebuild leaves the local Windows behind. Pick the lightest action that fixes the problem.
+- On a device that doesn't finish OOBE, Shift+F10 and two community scripts show which app or policy blocks the ESP.
 - Deregister in the documented order before a device leaves the organization.
 
 ## 6. Userless and pre-provisioned
@@ -123,6 +125,8 @@ Where the actions share a path and where they split: [Appendix – Recovery acti
 | Cloud rebuild | Reinstalls Windows with image and drivers from Windows Update, then OOBE and Autopilot | Settings → System → Recovery → **Rebuild PC**, WinRE, Recovery CSP | Nothing local; settings come back with Windows settings backup and restore |
 
 - Point-in-time restore is Off by default on managed devices; Recovery CSP `PointInTimeRestore` sets frequency and retention in minutes. Frequency and retention need Enterprise per the point-in-time restore page (the CSP also lists Pro and Education).
+- Fresh Start is a push-button reset with the preinstalled (OEM) apps left out. *Reinstall now* (Settings → System → Recovery → Fix problems using Windows Update) repairs Windows and keeps apps, files and settings, but is hidden when updates are managed by policy.
+- Cloud rebuild in the lab is started from WinRE (Troubleshoot → Cloud rebuild) – Settings didn't show *Rebuild PC* on CL5 although WinRE offered it (lab observation).
 - Cloud rebuild needs the Windows 11 minimum hardware – a VM with 3 GB RAM fails with `0xC1900200`, with 4 GB the install later failed with `0x8007000E` (lab observation; the lab uses CL5 with 6 GB).
 - Cloud rebuild: *Remove & sanitize files* asks the storage hardware for a secure erase (October 2026 non-security update). Starting it with a custom OMA-URI isn't supported yet.
 - Windows settings backup and restore (formerly Windows Backup for Organizations): backup on by default from Windows 11 26H2 (policy *Enable Windows Backup* for older versions), backup every eight days or manually; restore page in OOBE needs **Show restore page** = On (tenant setting, applied at enrollment), Entra join and user-driven Autopilot.
@@ -149,7 +153,7 @@ Where the actions share a path and where they split: [Appendix – Recovery acti
 - Self-deploying and pre-provisioned devices: delete the device record before redeploying.
 - Leaving the organization: deregister, remove device association on the device.
 
-Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [How push-button reset features work](https://learn.microsoft.com/windows-hardware/manufacture/desktop/how-push-button-reset-features-work) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association)
+Sources: Learn – [Windows device recovery framework](https://learn.microsoft.com/windows/configuration/windows-device-recovery-framework) · [Quick machine recovery](https://learn.microsoft.com/windows/configuration/quick-machine-recovery/) · [Point-in-time restore for Windows](https://learn.microsoft.com/windows/configuration/point-in-time-restore) · [Cloud rebuild](https://learn.microsoft.com/windows/configuration/cloud-rebuild/) · [Windows settings backup and restore](https://learn.microsoft.com/windows/configuration/windows-backup/) · [Push-button reset](https://learn.microsoft.com/windows-hardware/manufacture/desktop/push-button-reset-overview) · [How push-button reset features work](https://learn.microsoft.com/windows-hardware/manufacture/desktop/how-push-button-reset-features-work) · [Repair the current version of Windows 11 (Reinstall now)](https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/in-place-system-upgrade#repair-the-current-version-of-windows-11-reinstall-now) · [Windows Autopilot Reset](https://learn.microsoft.com/autopilot/windows-autopilot-reset) · [What's new in Windows Autopilot](https://learn.microsoft.com/autopilot/whats-new) · [Remove association from a device](https://learn.microsoft.com/autopilot/device-preparation/device-association/remove-association)
 
 ## 10. Troubleshooting
 
